@@ -24,6 +24,7 @@ Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project perio
 - [How to Run](#how-to-run)
 - [Key Engineering Decisions](#key-engineering-decisions)
 - [Limitations](#limitations)
+- [Future Work](#future-work)
 - [AI-Use Disclosure](#ai-use-disclosure)
 - [References and Licence](#references-and-licence)
 
@@ -56,7 +57,7 @@ and a small FastAPI demonstrator. The complete record of every decision, number 
 > Do transformer models categorize noisy transaction descriptions better than classical ML models, with the
 > largest gains on unseen merchants and low-resource categories?
 
-The exposé's hypothesis has four parts, each tested separately below: **H1** higher accuracy on unseen merchants,
+The hypothesis has four parts, each tested separately below: **H1** higher accuracy on unseen merchants,
 **H2** better calibrated confidence, **H3** better data efficiency, **H4** larger gains on low-resource categories.
 
 ---
@@ -67,7 +68,7 @@ The exposé's hypothesis has four parts, each tested separately below: **H1** hi
 Two public Hugging Face datasets (both MIT) were remapped to 13 categories (Groceries, Restaurants,
 Entertainment, Transportation, Shopping, Utilities, Housing, Insurance, Healthcare, Education, Travel, Income,
 Other), subsampled to 4,000 rows per source and raw category, and merged to **96,000 rows**.
-Housing and Income were added to the exposé's 11 categories after inspecting the raw labels.
+An initial set of 11 categories was extended by Housing and Income after inspecting the raw labels.
 
 | Source | Rows used | Licence |
 |---|---|---|
@@ -78,6 +79,11 @@ Housing and Income were added to the exposé's 11 categories after inspecting th
 
 *Rows per category and source. Housing, Other, Insurance, Groceries, Education and Travel come from one source
 only.* Raw data is **not** redistributed; see [How to Run](#how-to-run).
+
+**The final classes are not balanced.** The balancing (4,000 rows per source and raw category) was applied *before*
+remapping, and several raw categories map to the same final category. The final class sizes are therefore unequal:
+Entertainment and Shopping have 12,000 rows each, seven categories have 8,000 and four (Insurance, Groceries,
+Education, Travel) have 4,000. This is why macro F1, which weights all 13 categories equally, is the headline metric.
 
 ---
 
@@ -153,10 +159,24 @@ DistilBERT − Logistic Regression = **+5.2 points (95% CI +2.2 to +8.6)** — s
 Logistic Regression (−0.4, CI −3.4 to +2.9) is a tie, and the ordering among the classical models is *not*
 established.
 
+**Is the lead driven by a few large clusters?** No. Removing the 1, 3 or 5 largest OOD clusters (rows removed,
+models not retrained) leaves DistilBERT ahead of the best classical model by 5.2, 5.4, 5.5 and 5.5 points, whereas
+the order among the classical models changes (the 951-row `PREAUTHORIZED WITHDRAWAL` cluster alone moves the Linear SVM
+and XGBoost up by about 3 points).
+
+<p align="center"><img src="docs/figures/fig12_cluster_removal.png" width="520" alt="OOD macro F1 after removing the largest clusters"></p>
+
 **Per-category OOD F1** — DistilBERT is best or tied in 9 of 13 categories; its weak spots are Income, Other,
 Transportation and Shopping.
 
 <p align="center"><img src="docs/figures/fig05_per_category_f1.png" width="430" alt="Per-category OOD F1 heatmap"></p>
+
+**Confusion matrices** (OOD, row-normalized: each row shows where the transactions of one true category go).
+The two largest off-diagonal cells for DistilBERT are Income → Other (491) and Shopping → Transportation (313),
+together about 60% of its errors. The matrices of all eight models are produced by
+`src/eval/confusion_matrices_all_models.py`.
+
+<p align="center"><img src="docs/figures/fig13_confusion_ood.png" width="700" alt="Confusion matrices for DistilBERT and Logistic Regression on unseen merchants"></p>
 
 ---
 
@@ -173,6 +193,13 @@ The transformers win on accuracy but **not on calibration**. 98% of DistilBERT's
 Logistic Regression 24%, XGBoost 13%). A "send low-confidence predictions to review" rule would catch almost none
 of the transformers' mistakes. Logistic Regression is the best-calibrated accurate model (ECE 0.038). The Linear SVM
 is the only model with an explicit calibration step (Platt scaling fitted on validation).
+
+The **reliability diagram** shows the same thing per confidence bin: Logistic Regression stays close to the diagonal,
+whereas DistilBERT and MiniLM put almost all predictions into the last bin, where DistilBERT states 0.999 and
+delivers 0.923 (MiniLM: 0.998 stated, 0.866 delivered). In-distribution both are almost perfectly calibrated, so the
+overconfidence appears only under the merchant shift.
+
+<p align="center"><img src="docs/figures/fig14_reliability_ood.png" width="460" alt="Reliability diagram on unseen merchants"></p>
 
 ---
 
@@ -233,8 +260,8 @@ DistilBERT's 1,332 OOD errors (60%).
 Further analyses (details in the log, §10): confusion matrices and per-class recall for all eight models, feature
 importance for the five classical models, score decomposition (Linear SVM decides by class prior, Logistic
 Regression by words), and occlusion saliency for the transformers (on wrong rows, the wrapper phrase overrides
-the merchant). An informal 10-string German probe (4/10 correct for DistilBERT) is reported as a limitation only;
-German evaluation was descoped on the supervisor's advice.
+the merchant). An informal 10-string German probe (4/10 correct for DistilBERT) is an exploratory observation only; a formal German
+evaluation was not carried out (see [Future Work](#future-work)).
 
 ---
 
@@ -243,7 +270,7 @@ German evaluation was descoped on the supervisor's advice.
 
 | Hypothesis | Verdict | Evidence |
 |---|---|---|
-| H1 — higher accuracy on unseen merchants | **Supported for fine-tuned DistilBERT only** | +5.2 pts over best classical, CI excludes 0; fine-tuned MiniLM ties Logistic Regression; frozen embedding is worst |
+| H1 — higher accuracy on unseen merchants | **Supported for fine-tuned DistilBERT only** | +5.2 pts over best classical, CI excludes 0; fine-tuned MiniLM ties Logistic Regression; frozen embedding is worst. The transformers were not tuned, so these are not their maximum scores |
 | H2 — better calibration | **Not supported** | OOD ECE 0.078 (DistilBERT) vs. 0.038 / 0.032 (LogReg / XGBoost); 91% of wrong predictions at >0.9 confidence |
 | H3 — better data efficiency | **Supported** (fine-tuned transformers) | 5% data = 0.848; 25% beats all classical at 100% |
 | H4 — larger gains on low-resource categories | **Weakly supported** | ~5-point penalty at 5% data that vanishes with more data |
@@ -255,7 +282,8 @@ German evaluation was descoped on the supervisor's advice.
 
 A FastAPI service with a one-page UI categorizes one transaction at a time with either fine-tuned DistilBERT or
 Logistic Regression, shows the top-3 probabilities and a fixed note that confidence is not a reliable error signal.
-The example buttons are chosen to show the findings above.
+The example buttons are chosen to show the findings above. The screenshot shows a correct case (both models label
+a pre-authorized withdrawal to Airbnb as Travel); the Zelle and Family Dollar buttons show the failure cases.
 
 <p align="center"><img src="docs/figures/fig11_demo.png" width="460" alt="Demo screenshots"></p>
 
@@ -326,6 +354,10 @@ download is several parquet files).
 | 6. Fine-tuned MiniLM | `src/models/train_minilm_finetuned.py` | **Colab T4** (~28 min) |
 | 7. Results table | `uv run python src/eval/results_table.py` | local |
 
+Seeds: the split and the training runs use seed 42. Package versions are pinned in `uv.lock`; the base models are
+`distilbert-base-uncased` and `paraphrase-multilingual-MiniLM-L12-v2` from Hugging Face. Step 7 regenerates the
+results table shown above in `reports/results/`, so you can compare your numbers with it.
+
 The Colab scripts read and write Google Drive paths; adjust `DATA_DIR` and `MODEL_OUT_DIR` at the top and copy the
 model folders into `models/` (e.g. `models/distilbert_finetuned/final`). Each calibration, probe and saliency script
 in `src/eval/` carries a usage line in its docstring (log §10).
@@ -368,23 +400,35 @@ The API tests use a stub predictor; two integration tests run the real models an
 - **Classical models were tuned, transformers were not**; the validation set is in-distribution and saturated, so
   tuning cannot select for unseen-merchant generalization (an XGBoost run with default settings scored about
   2 points higher OOD than the tuned one).
-- **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. German was
-  descoped; the informal probe shows a clear generalization gap.
+- **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
+  sizes are unequal and artificial (see [Dataset](#dataset)). A formal German evaluation was not carried out; the
+  informal probe shows a clear generalization gap.
 - Errors come in merchant blocks, so the OOD scores rest on far fewer independent observations than 16,031 rows.
 - Saliency is word-level occlusion on selected examples, not a full attribution study.
 - Cost measured on one machine; GPU inference not measured.
 
 ---
 
+<a id="future-work"></a>
+## Future Work
+
+- Repeated runs with several seeds, and hyperparameter optimization for the transformers.
+- A formal German and multilingual evaluation on a hand-labelled test set.
+- Calibration on held-out merchants (for example temperature scaling fitted on a validation set that contains
+  unseen merchants) and uncertainty signals other than confidence, such as agreement between models.
+- A rule for person-to-person payments in the labelling guideline, and evaluation on real, skewed account data.
+
+---
+
 <a id="ai-use-disclosure"></a>
 ## AI-Use Disclosure
 
-An AI assistant (Claude, by Anthropic) was used as a coding and writing aid: planning the work step by step,
-writing and debugging parts of the code (including evaluation and error-analysis scripts, the demonstrator and the
-tests), suggesting analyses, and drafting the documentation (`docs/methodology_log.md`, this README and the
-report). The author ran every experiment on their own machine or on Google Colab, supplied all outputs, checked
-the results against the data and made the decisions about scope, models and interpretation. Claims that the
-assistant first stated wrongly were corrected after checking (for example the Random Forest / Zelle statement,
+An AI assistant (Claude, by Anthropic) was used as a support tool: for discussing how to structure the work,
+for help with writing and debugging parts of the code (the evaluation and error-analysis scripts, the demonstrator
+and the tests), for suggestions of possible analyses, and for help with wording the documentation and the report.
+The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the
+author, who ran every experiment on a personal computer or on Google Colab, checked the results against the data and
+corrected statements of the assistant that turned out to be wrong (for example the Random Forest / Zelle statement,
 log §10.5). The author is responsible for the content of the repository and of the report.
 
 ---
