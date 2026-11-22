@@ -1,0 +1,9 @@
+model,config,lr,warmup,weight_decay,seed,train_minutes,best_epoch,epochs_run,val_macro_f1,test_accuracy,test_macro_f1,ood_accuracy,ood_macro_f1
+distilbert,lr1e4_wu_wd,0.0001,0.1,0.01,1,23.3,6.0,6.0,0.9956,0.9951,0.9961,0.8915,0.903
+distilbert,lr1e4_wu_wd,0.0001,0.1,0.01,2,23.9,5.0,6.0,0.996,0.995,0.996,0.8465,0.8654
+distilbert,lr2e5_wu_wd,2e-05,0.1,0.01,1,21.9,6.0,6.0,0.9966,0.995,0.9961,0.9048,0.9151
+distilbert,lr2e5_wu_wd,2e-05,0.1,0.01,2,22.3,6.0,6.0,0.9964,0.995,0.9961,0.8963,0.8977
+distilbert,lr3e5_wu_wd,3e-05,0.1,0.01,1,21.8,6.0,6.0,0.9964,0.9946,0.9958,0.8892,0.9035
+distilbert,lr3e5_wu_wd,3e-05,0.1,0.01,2,21.1,5.0,6.0,0.9965,0.9953,0.9964,0.9054,0.916
+distilbert,lr5e5_wu_wd,5e-05,0.1,0.01,1,21.2,6.0,6.0,0.9962,0.995,0.9961,0.8691,0.8909
+distilbert,lr5e5_wu_wd,5e-05,0.1,0.01,2,23.5,4.0,6.0,0.9963,0.9948,0.9959,0.901,0.911

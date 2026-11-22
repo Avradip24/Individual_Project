@@ -19,6 +19,7 @@ Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project perio
 - [Results — Inference Cost](#results--inference-cost)
 - [Results — Merchant-Cluster Audit of the OOD Split](#results--merchant-cluster-audit-of-the-ood-split)
 - [Results — Robustness Across Training Seeds](#results--robustness-across-training-seeds)
+- [Results — Training-Configuration Check (DistilBERT)](#results--training-configuration-check-distilbert)
 - [Results — Confidence, Temperature Scaling and a Cascade](#results--confidence-temperature-scaling-and-a-cascade)
 - [Error Analysis](#error-analysis)
 - [Hypothesis Assessment](#hypothesis-assessment)
@@ -314,6 +315,31 @@ and is treated as one more draw (five DistilBERT runs, four MiniLM runs). GPU tr
 
 ---
 
+<a id="results--training-configuration-check-distilbert"></a>
+## Results — Training-Configuration Check (DistilBERT)
+
+Both transformers use the library-default learning rate (5×10⁻⁵), no warm-up and no weight decay. To test whether the
+result is an artefact of these untuned settings, DistilBERT was trained with four other learning rates (all with 10% warm-up
+steps and weight decay 0.01), two seeds each (`train_transformer_sensitivity.py`, Colab T4, 21–24 minutes per run).
+
+| Learning rate | Seed 1 | Seed 2 | Mean | vs. LogReg (pts) |
+|---|---|---|---|---|
+| 5×10⁻⁵ (default, no warm-up/decay) | 0.9120 | 0.9020 | 0.9070 | +2.6 |
+| 2×10⁻⁵ | 0.9151 | 0.8977 | 0.9064 | +2.5 |
+| 3×10⁻⁵ | 0.9035 | 0.9160 | 0.9098 | +2.9 |
+| 5×10⁻⁵ | 0.8909 | 0.9110 | 0.9010 | +2.0 |
+| 1×10⁻⁴ | 0.9030 | 0.8654 | 0.8842 | +0.3 |
+
+OOD macro F1; Logistic Regression is 0.8811. In-distribution nothing separates the settings (validation 0.9956–0.9966), so
+the validation set cannot choose among them. The eight runs score 0.865–0.916 (mean 0.900) against 0.882–0.933 (mean 0.907)
+for the five default runs: **no setting is clearly better and none reaches the reported 0.9329**. Only 1×10⁻⁴ is worse (one run
+0.8654, below Logistic Regression). Seven of eight runs are ahead of Logistic Regression (+1.0 to +3.5 points), so the finding
+does not depend on the default configuration. Batch size, epoch ceiling, sequence length and scheduler were not varied, and two
+seeds per setting cannot resolve differences below about two points. Raw results:
+`reports/robustness/sensitivity/sensitivity_results_distilbert.csv`.
+
+---
+
 <a id="results--confidence-temperature-scaling-and-a-cascade"></a>
 ## Results — Confidence, Temperature Scaling and a Cascade
 
@@ -432,7 +458,7 @@ Individual_Project/
 ├── src/
 │   ├── data/        build_interim_dataset.py, split_dataset.py, inspect_merchant_clusters.py
 │   ├── models/      classical_features.py, train_classical_v2.py, train_embedding_baseline.py,
-│   │                train_distilbert_finetuned.py, train_minilm_finetuned.py, train_transformer_seeds.py (Colab),
+│   │                train_distilbert_finetuned.py, train_minilm_finetuned.py, train_transformer_seeds.py (Colab), train_transformer_sensitivity.py (Colab),
 │   │                predict_distilbert.py,
 │   │                (legacy v1: train_classical_baselines.py, train_logreg_baseline.py)
 │   ├── eval/        results_table.py, calibration_all_models.py, confusion_matrices_all_models.py,
@@ -521,6 +547,15 @@ uv run python src/eval/merchant_audit_review.py --labels reports/robustness/audi
 Outputs are in `reports/robustness/audit/` (`audit_clusters.csv`, `audit_f1.csv`, `audit_summary.txt`,
 `audit_reviewed_f1.csv`, `audit_reviewed_summary.txt`). The final run reports 116 same-brand (y) and 84 other (n) clusters.
 
+**Training-configuration check (optional, Colab GPU, about 3 hours for 8 runs)**
+
+```
+%run src/models/train_transformer_sensitivity.py --model distilbert --configs lr2e5_wu_wd lr3e5_wu_wd lr5e5_wu_wd lr1e4_wu_wd --seeds 1 2 --out-dir /content/sens
+```
+
+Needs `data/processed/{train,val,test_in_distribution,test_ood}.csv`. Unzip the downloaded results into
+`reports/robustness/sensitivity/`.
+
 **5. Demo, tests, linting**
 
 ```bash
@@ -557,7 +592,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 
 - **Seed variance was measured only for the two fine-tuned transformers** (five and four runs; other models and the 5–50% learning-curve points are single runs). The reported DistilBERT run was the best of its five, the number of repeats is small, GPU runs are not bit-deterministic and the original run cannot be reproduced by its seed.
 - **Temperature and cascade threshold are fitted on part of the OOD data** (20 random cluster splits of one OOD set; the repeats are not independent); a deployment would need a held-out-merchant validation set, and half-set values are not comparable with full-set values.
-- **Classical models were tuned, transformers were not**; the validation set is in-distribution and saturated, so
+- **Classical models were tuned, transformers only checked**: four other learning-rate settings of DistilBERT (two seeds each) gave no gain (see the configuration check above), but batch size, epochs and scheduler were not varied; the validation set is in-distribution and saturated, so
   tuning cannot select for unseen-merchant generalization (an XGBoost run with default settings scored about
   2 points higher OOD than the tuned one).
 - **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
@@ -573,7 +608,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="future-work"></a>
 ## Future Work
 
-- Hyperparameter optimization for the transformers (with more seeds).
+- A wider hyperparameter search for the transformers (with more seeds).
 - A brand-level re-split of the data with all models retrained, so that no brand appears on both sides.
 - A formal German and multilingual evaluation on a hand-labelled test set.
 - A validation set that contains held-out merchants, to choose temperature and cascade threshold without using the test data, and uncertainty signals other than confidence, such as agreement between models.
