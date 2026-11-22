@@ -1,0 +1,6 @@
+model,seed,chosen_C,test_accuracy,test_macro_f1,ood_accuracy,ood_macro_f1
+logistic_regression,42,10,0.9944,0.9957,0.8535,0.8811
+logistic_regression,1,10,0.9944,0.9957,0.8535,0.8811
+logistic_regression,2,30,0.9942,0.9955,0.8484,0.8781
+logistic_regression,3,30,0.9942,0.9955,0.8484,0.8781
+logistic_regression,4,30,0.9942,0.9955,0.8484,0.8781

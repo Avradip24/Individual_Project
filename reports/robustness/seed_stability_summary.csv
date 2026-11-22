@@ -1,0 +1,3 @@
+model,n_runs,ood_mean,ood_sd,ood_min,ood_max,test_mean,test_sd,gap_to_logreg_mean,gap_to_logreg_min,best_rank,worst_rank,beats_logreg_in_all_runs
+distilbert_finetuned,5,0.9072,0.0183,0.8822,0.9329,0.996,0.0003,0.0261,0.0011,1,1,True
+minilm_finetuned,4,0.8777,0.0152,0.857,0.8923,0.9942,0.0007,-0.0034,-0.0241,2,3,False

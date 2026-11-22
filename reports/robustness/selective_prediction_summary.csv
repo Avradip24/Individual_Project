@@ -1,0 +1,5 @@
+model,score,aurc,error_rate_full,coverage_at_risk_5pct,coverage_at_risk_2pct,coverage_at_risk_1pct
+logistic_regression,msp,0.0372,0.1465,0.5502,0.4677,0.4443
+logistic_regression,margin,0.0394,0.1465,0.5219,0.4189,0.3959
+distilbert_finetuned,msp,0.0615,0.0831,0.183,0.1747,0.1713
+distilbert_finetuned,margin,0.0728,0.0831,0.1208,0.106,0.104

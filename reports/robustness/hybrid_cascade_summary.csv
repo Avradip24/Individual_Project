@@ -1,0 +1,12 @@
+,mean,sd
+tau,0.61,0.104
+calib_fallback,0.1482,0.0598
+calib_f1_cascade,0.9139,0.0192
+eval_fallback,0.1573,0.0602
+f1_logreg,0.8971,0.0186
+f1_distilbert,0.947,0.0167
+f1_cascade,0.9376,0.019
+f1_random_routing,0.9046,0.018
+f1_oracle,0.9561,0.0196
+acc_cascade,0.9213,0.0251
+logreg_errors_bypassing_bert,0.3825,0.1951

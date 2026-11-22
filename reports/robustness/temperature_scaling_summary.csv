@@ -1,0 +1,7 @@
+model,condition,T_mean,T_sd,ece_mean,ece_sd,nll_mean,nll_sd,mean_confidence,errors_above_0_9
+logistic_regression,raw,1.0,0.0,0.0579,0.027,0.613,0.197,0.8738,0.244
+logistic_regression,T fitted on ID test,0.5819,0.0,0.0778,0.0286,0.8456,0.3367,0.9312,0.3406
+logistic_regression,T fitted on OOD clusters,1.2305,0.249,0.0887,0.0208,0.6346,0.18,0.8352,0.2251
+distilbert_finetuned,raw,1.0,0.0,0.08,0.0316,1.115,0.5009,0.9951,0.9016
+distilbert_finetuned,T fitted on ID test,1.3494,0.0,0.0786,0.0313,0.8301,0.3712,0.9932,0.8662
+distilbert_finetuned,T fitted on OOD clusters,3.0578,0.3693,0.0666,0.0155,0.4707,0.1737,0.9246,0.5477

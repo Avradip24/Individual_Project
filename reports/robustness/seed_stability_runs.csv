@@ -1,0 +1,10 @@
+model,run,ood_macro_f1,test_macro_f1,gap_to_logreg_ood,rank_of_8_ood
+distilbert_finetuned,reported run (seed 42),0.9329,0.9957,0.0519,1
+distilbert_finetuned,seed 1,0.912,0.996,0.0309,1
+distilbert_finetuned,seed 2,0.902,0.9957,0.0209,1
+distilbert_finetuned,seed 3,0.8822,0.9962,0.0011,1
+distilbert_finetuned,seed 4,0.9067,0.9964,0.0256,1
+minilm_finetuned,reported run (seed 42),0.8767,0.9942,-0.0044,3
+minilm_finetuned,seed 1,0.8923,0.9947,0.0112,2
+minilm_finetuned,seed 2,0.857,0.9933,-0.0241,3
+minilm_finetuned,seed 3,0.8849,0.9947,0.0038,2

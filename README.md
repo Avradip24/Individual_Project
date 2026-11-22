@@ -17,6 +17,8 @@ Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project perio
 - [Results — Confidence Calibration](#results--confidence-calibration)
 - [Results — Data Efficiency](#results--data-efficiency)
 - [Results — Inference Cost](#results--inference-cost)
+- [Results — Robustness Across Training Seeds](#results--robustness-across-training-seeds)
+- [Results — Confidence, Temperature Scaling and a Cascade](#results--confidence-temperature-scaling-and-a-cascade)
 - [Error Analysis](#error-analysis)
 - [Hypothesis Assessment](#hypothesis-assessment)
 - [Demonstrator](#demonstrator)
@@ -45,8 +47,9 @@ The study compares **eight models** on a **13-category** task, on two test sets:
 | In-distribution test | 11,996 rows | Merchants also seen in training |
 | **Out-of-distribution (OOD)** | 16,031 rows | **1,541 merchant clusters held out entirely** — the realistic "new merchant" case |
 
-Besides accuracy, it covers confidence calibration, data efficiency, inference cost, a structured error analysis
-and a small FastAPI demonstrator. The complete record of every decision, number and limitation is
+Besides accuracy, it covers repeated training runs, confidence calibration and selective prediction, temperature
+scaling, a Logistic-Regression-first cascade, data efficiency, inference cost, a structured error analysis and a
+small FastAPI demonstrator. The complete record of every decision, number and limitation is
 [`docs/methodology_log.md`](docs/methodology_log.md); the written report follows the same structure.
 
 ---
@@ -116,7 +119,8 @@ merchant are not independent.
 All five classical models share one feature pipeline and **one tuning protocol** (8 candidates, 40% training
 subset, validation macro F1). The fine-tuned transformers use one fixed recipe (class-weighted cross-entropy,
 6 epochs with early stopping, batch 16, default learning rate 5e-5, seed 42; T4 GPU on Google Colab) and were
-**not** hyperparameter-tuned, so the comparison is, if anything, conservative towards the transformers.
+**not** hyperparameter-tuned, so the comparison is, if anything, conservative towards the transformers. Four further
+seeds for DistilBERT and three for MiniLM were trained later (see [robustness](#results--robustness-across-training-seeds)).
 An untuned v1 classical set (word n-grams only) is kept as a reference.
 
 ---
@@ -125,6 +129,8 @@ An untuned v1 classical set (word n-grams only) is kept as a reference.
 ## Results — Accuracy
 
 OOD macro F1 on unseen merchants (higher is better). Open circles show the in-distribution score of the same model.
+**The table and figure show the reported run (seed 42); for the two fine-tuned transformers this is one draw of several,
+and for DistilBERT it is the best of five (see [robustness](#results--robustness-across-training-seeds)).**
 
 <p align="center"><img src="docs/figures/fig03_id_vs_ood.png" width="560" alt="In-distribution vs OOD macro F1"></p>
 
@@ -146,21 +152,22 @@ OOD macro F1 on unseen merchants (higher is better). Open circles show the in-di
 
 - The in-distribution test set cannot separate the five best models (0.994–0.996); **the comparison is decided on
   unseen merchants**.
-- Fine-tuned DistilBERT beats the best tuned classical model by **5.2 points** — against 9.6 points when compared
-  with the untuned v1 baselines. Fair baselines matter.
+- Fine-tuned DistilBERT beats the best tuned classical model by **5.2 points in the reported run (2.6 points on
+  average over five runs)** — against 9.6 points when compared with the untuned v1 baselines. Fair baselines matter.
 - The advantage comes from **fine-tuning, not from "being a transformer"**: the same MiniLM scores 0.662 frozen and
   0.877 fine-tuned, which only matches Logistic Regression.
 
-**How certain is that?** Resampling merchants (not rows) gives intervals 7–13× wider than row-level ones:
+**How certain is that?** Resampling merchants (not rows) gives intervals 7–13× wider than row-level ones (these
+intervals describe the reported run and do not include run-to-run training variance):
 
 <p align="center"><img src="docs/figures/fig04_bootstrap_ci.png" width="560" alt="Merchant-clustered bootstrap intervals"></p>
 
-DistilBERT − Logistic Regression = **+5.2 points (95% CI +2.2 to +8.6)** — significant. Fine-tuned MiniLM vs
+DistilBERT − Logistic Regression = **+5.2 points (95% CI +2.2 to +8.6)** in the reported run. Fine-tuned MiniLM vs
 Logistic Regression (−0.4, CI −3.4 to +2.9) is a tie, and the ordering among the classical models is *not*
 established.
 
 **Is the lead driven by a few large clusters?** No. Removing the 1, 3 or 5 largest OOD clusters (rows removed,
-models not retrained) leaves DistilBERT ahead of the best classical model by 5.2, 5.4, 5.5 and 5.5 points, whereas
+models not retrained) leaves DistilBERT (reported run) ahead of the best classical model by 5.2, 5.4, 5.5 and 5.5 points, whereas
 the order among the classical models changes (the 951-row `PREAUTHORIZED WITHDRAWAL` cluster alone moves the Linear SVM
 and XGBoost up by about 3 points).
 
@@ -188,10 +195,11 @@ than 90% confidence.
 
 <p align="center"><img src="docs/figures/fig06_calibration.png" width="560" alt="ECE and overconfident errors"></p>
 
-The transformers win on accuracy but **not on calibration**. 98% of DistilBERT's OOD predictions fall in the
-0.9–1.0 confidence bin, and **91% of its wrong predictions are made at over 90% confidence** (MiniLM 89%,
-Logistic Regression 24%, XGBoost 13%). A "send low-confidence predictions to review" rule would catch almost none
-of the transformers' mistakes. Logistic Regression is the best-calibrated accurate model (ECE 0.038). The Linear SVM
+The transformers win on accuracy but **not on calibration**. In the reported run, 98% of DistilBERT's OOD predictions
+fall in the 0.9–1.0 confidence bin, and **91% of its wrong predictions are made at over 90% confidence** (MiniLM 89%,
+Logistic Regression 24%, XGBoost 13%). For that run a "send low-confidence predictions to review" rule would catch
+few of the transformer's mistakes; the next sections show that this differs between training runs and that
+temperature scaling fitted on held-out merchants repairs much of the overconfidence. Logistic Regression is the best-calibrated accurate model (ECE 0.038). The Linear SVM
 is the only model with an explicit calibration step (Platt scaling fitted on validation).
 
 The **reliability diagram** shows the same thing per confidence bin: Logistic Regression stays close to the diagonal,
@@ -212,8 +220,10 @@ Every model was retrained on 5, 10, 25, 50 and 100% of the training set.
 
 - DistilBERT with **5% of the data (2,798 rows)** scores 0.848 — Logistic Regression needs about five times as
   much data to match it.
-- **DistilBERT with 25% of the data (0.8995) beats every classical model trained on 100%.**
-- The dip at 50% looks like run-to-run variance of fine-tuning (single seed), not a real effect.
+- DistilBERT with 25% of the data (0.8995) is above every classical model trained on 100% (best 0.8811), but the
+  1.8-point margin is about one run-to-run standard deviation, so read it as roughly on par.
+- The dip at 50% looks like run-to-run variance of fine-tuning (single seed), not a real effect (standard deviation
+  over five full-data runs: 1.8 points).
 - Low-resource *categories* are only weakly supported: small categories score about 5 points lower at 5% data for
   7 of 8 models, but the gap reverses with full data. What is held out matters more than category size.
 
@@ -233,9 +243,88 @@ Full pipeline (featurization / tokenization included), CPU, batch size 1, 300 OO
 | Fine-tuned MiniLM | 32.6 ms | 471 MB | 1,061 MB | 0.8767 |
 | Random Forest v2 | 92.6 ms | 515 MB | 529 MB | 0.7450 |
 
-Only **Logistic Regression and fine-tuned DistilBERT** lie on the cost–quality frontier: +5.2 points of OOD macro F1
-costs about 20× the latency. Parameter counts are not comparable across families (weights vs. coefficients vs. tree
+Only **Logistic Regression and fine-tuned DistilBERT** lie on the cost–quality frontier: +2.6 points of OOD macro F1
+on average (+5.2 in the reported run) costs about 20× the latency. Parameter counts are not comparable across families (weights vs. coefficients vs. tree
 nodes); the full table is in the log (§11). One machine, one run.
+
+---
+
+<a id="results--robustness-across-training-seeds"></a>
+## Results — Robustness Across Training Seeds
+
+DistilBERT was trained four more times (seeds 1–4) and fine-tuned MiniLM three more times (seeds 1–3) with the same
+configuration. Logistic Regression is deterministic for given training data; the 40% subset that chooses C was repeated with five seeds (`lr_seed_check.py`): C = 10 (OOD F1 0.8811, seeds 42 and 1) or C = 30 (0.8781, seeds 2–4), a 0.3-point spread. The original scripts did not fix the seed
+of the classification head, whereas the repeat script does, so the reported run is **not reproducible by its seed**
+and is treated as one more draw (five DistilBERT runs, four MiniLM runs). GPU training is not bit-deterministic.
+
+| Run | DistilBERT OOD F1 | vs. LogReg (pts) | MiniLM OOD F1 | vs. LogReg (pts) |
+|---|---|---|---|---|
+| 42 (reported) | 0.9329 | +5.2 | 0.8767 | −0.4 |
+| 1 | 0.9120 | +3.1 | 0.8923 | +1.1 |
+| 2 | 0.9020 | +2.1 | 0.8570 | −2.4 |
+| 3 | 0.8822 | +0.1 | 0.8849 | +0.4 |
+| 4 | 0.9067 | +2.6 | – | – |
+| **Mean ± SD** | **0.9072 ± 0.0183** | **+2.6** | 0.8777 ± 0.0152 | −0.3 |
+
+<p align="center"><img src="docs/figures/fig15_seed_stability.png" width="460" alt="OOD macro F1 of every training run"></p>
+
+- **DistilBERT is ahead of Logistic Regression in all five runs and ranks first of eight in each**, but by 2.6 points
+  on average (range +0.1 to +5.2); **the reported 5.2 points was the best of the five draws.**
+- Fine-tuned MiniLM ties Logistic Regression (mean −0.3 points, range −2.4 to +1.1).
+- In-distribution the runs are almost identical (macro F1 0.9957–0.9964), and so is the validation score
+  (0.9960–0.9963), so validation on the same merchants cannot pick the best seed.
+- Differences of one to two points between single transformer runs are within run-to-run noise.
+
+---
+
+<a id="results--confidence-temperature-scaling-and-a-cascade"></a>
+## Results — Confidence, Temperature Scaling and a Cascade
+
+All three analyses use stored class probabilities of the OOD set and were repeated for every DistilBERT run
+(Logistic Regression is identical in all of them). Temperature and threshold are fitted on one half of the OOD
+merchant clusters and evaluated on the other half (20 random cluster-disjoint splits), so no row is used for choosing
+and scoring at once. Values on half-sets are **not comparable** with the full-set values elsewhere in this README.
+
+**Selective prediction** (answer only the most confident share, error rate among the answered):
+
+<p align="center"><img src="docs/figures/fig17_selective_seeds.png" width="520" alt="Risk-coverage curves for every run"></p>
+
+DistilBERT's confidence is **not a dependable rejection signal and depends on the run**: in seeds 1–3 the AURC
+(0.027–0.035) beats Logistic Regression's (0.037) and 71–83% of the predictions can be answered at 5% error; in the
+reported run and seed 4 the AURC is worse (0.062, 0.068) and only 18% and 25% can be answered at 5% error
+(Logistic Regression: 55%). Over all runs DistilBERT's error rate at full coverage is 10.9% on average against 14.7%.
+
+**Temperature scaling** (one scalar T on the logits, fitted by minimizing NLL; it never changes a prediction):
+
+<p align="center"><img src="docs/figures/fig18_temperature_seeds.png" width="440" alt="ECE and NLL before and after temperature scaling"></p>
+
+Fitted on held-out OOD merchants, T is about 3 for every DistilBERT run (2.6–3.2): the logits are about three times
+too sharp. ECE falls in all five runs (0.080–0.112 to 0.056–0.081) and NLL falls by 48–60%, to below the unscaled
+Logistic Regression (0.613). A temperature fitted in-distribution (1.35 for the reported run) leaves the OOD ECE
+at 0.079, i.e. does almost nothing. Logistic Regression needs no scaling (T = 1.23 makes it slightly worse).
+
+**Hybrid cascade** — Logistic Regression first; DistilBERT only if the Logistic Regression confidence is below a
+threshold, chosen on the calibration half as the smallest share sent on whose macro F1 stays within 1 point of
+DistilBERT alone:
+
+| Run | F1 DistilBERT | F1 cascade | Sent to DistilBERT | Gap recovered | ms/item |
+|---|---|---|---|---|---|
+| 42 (reported) | 0.947 | 0.938 | 15.7% | 81% | 12.8 |
+| 1 | 0.927 | 0.917 | 10.0% | 66% | 9.2 |
+| 2 | 0.921 | 0.906 | 6.1% | 36% | 6.8 |
+| 3 | 0.902 | 0.902 | 5.0% | 94% | 6.2 |
+| 4 | 0.921 | 0.913 | 7.1% | 69% | 7.5 |
+| **Mean** | **0.924** | **0.915** | **8.8%** | **68% (pooled)** | **8.5** |
+
+Logistic Regression alone: 0.897 (evaluation halves). Latency: 3.05 ms + share × 62.1 ms (median single-transaction CPU
+latencies of the cost table; Logistic Regression always runs). Sending the same share at random gives 0.899, so the
+Logistic Regression confidence does point to where DistilBERT helps. **Limits:** 38–78% of Logistic Regression's errors
+are confident enough to bypass DistilBERT and cannot be corrected, and the share of the gap recovered varies between
+36% and 94% across runs.
+
+<p align="center"><img src="docs/figures/fig16_hybrid_frontier.png" width="460" alt="Cascade frontier for every run"></p>
+
+*The frontier on all OOD rows is descriptive only (its best point is read from the same data it is measured on).*
 
 ---
 
@@ -270,9 +359,9 @@ evaluation was not carried out (see [Future Work](#future-work)).
 
 | Hypothesis | Verdict | Evidence |
 |---|---|---|
-| H1 — higher accuracy on unseen merchants | **Supported for fine-tuned DistilBERT only** | +5.2 pts over best classical, CI excludes 0; fine-tuned MiniLM ties Logistic Regression; frozen embedding is worst. The transformers were not tuned, so these are not their maximum scores |
-| H2 — better calibration | **Not supported** | OOD ECE 0.078 (DistilBERT) vs. 0.038 / 0.032 (LogReg / XGBoost); 91% of wrong predictions at >0.9 confidence |
-| H3 — better data efficiency | **Supported** (fine-tuned transformers) | 5% data = 0.848; 25% beats all classical at 100% |
+| H1 — higher accuracy on unseen merchants | **Supported for fine-tuned DistilBERT only** | Ahead of Logistic Regression in 5 of 5 runs: +2.6 pts on average (range +0.1 to +5.2; reported run +5.2, CI +2.2 to +8.6); fine-tuned MiniLM ties Logistic Regression (−0.3); frozen embedding is worst. The transformers were not tuned, so these are not their maximum scores |
+| H2 — better calibration | **Not supported** as trained; repairable | OOD ECE 0.080–0.112 (five DistilBERT runs) vs. 0.058 (LogReg) on evaluation halves; temperature scaling fitted on held-out merchants cuts NLL by 48–60% |
+| H3 — better data efficiency | **Supported** (fine-tuned transformers) | 5% data = 0.848 vs. 0.752 for the best classical model; 25% data roughly on par with the best classical at 100% |
 | H4 — larger gains on low-resource categories | **Weakly supported** | ~5-point penalty at 5% data that vanishes with more data |
 
 ---
@@ -306,17 +395,21 @@ Individual_Project/
 ├── src/
 │   ├── data/        build_interim_dataset.py, split_dataset.py, inspect_merchant_clusters.py
 │   ├── models/      classical_features.py, train_classical_v2.py, train_embedding_baseline.py,
-│   │                train_distilbert_finetuned.py, train_minilm_finetuned.py, predict_distilbert.py,
+│   │                train_distilbert_finetuned.py, train_minilm_finetuned.py, train_transformer_seeds.py (Colab),
+│   │                predict_distilbert.py,
 │   │                (legacy v1: train_classical_baselines.py, train_logreg_baseline.py)
 │   ├── eval/        results_table.py, calibration_all_models.py, confusion_matrices_all_models.py,
 │   │                error_analysis_examples.py, ood_cluster_bootstrap.py, probe_cluster.py,
 │   │                feature_importance*.py, wrapper_ablation*.py, transformer_saliency.py,
 │   │                income_to_utilities.py, inference_cost_analysis.py, learning_curves.py,
-│   │                learning_curve_transformer.py (Colab), german_probe.py
+│   │                learning_curve_transformer.py (Colab), german_probe.py,
+│   │                robust_common.py, seed_stability.py, selective_prediction.py, temperature_scaling.py,
+│   │                hybrid_cascade.py, seed_sweep_summary.py, make_report_figures.py, lr_seed_check.py (optional)
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
 ├── docs/            methodology_log.md, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...)
+├── run_robustness.ps1 · run_seed_sweep.ps1   (Windows PowerShell drivers for the robustness analyses)
 ├── Dockerfile · docker-compose.yml · requirements-demo.txt
 ├── pyproject.toml · uv.lock
 └── data/, models/   NOT in the repository (git-ignored)
@@ -354,7 +447,7 @@ download is several parquet files).
 | 6. Fine-tuned MiniLM | `src/models/train_minilm_finetuned.py` | **Colab T4** (~28 min) |
 | 7. Results table | `uv run python src/eval/results_table.py` | local |
 
-Seeds: the split and the training runs use seed 42. Package versions are pinned in `uv.lock`; the base models are
+Seeds: the split and the reported training runs use seed 42 (the reported transformer runs did not seed the classification head, so seed 42 of the repeat script does not reproduce them). Package versions are pinned in `uv.lock`; the base models are
 `distilbert-base-uncased` and `paraphrase-multilingual-MiniLM-L12-v2` from Hugging Face. Step 7 regenerates the
 results table shown above in `reports/results/`, so you can compare your numbers with it.
 
@@ -362,7 +455,23 @@ The Colab scripts read and write Google Drive paths; adjust `DATA_DIR` and `MODE
 model folders into `models/` (e.g. `models/distilbert_finetuned/final`). Each calibration, probe and saliency script
 in `src/eval/` carries a usage line in its docstring (log §10).
 
-**4. Demo, tests, linting**
+**4. Robustness analyses (repeated seeds, selective prediction, temperature scaling, cascade)**
+
+| Step | Command | Where |
+|---|---|---|
+| 1. Extra seeds, DistilBERT | `%run train_transformer_seeds.py --model distilbert --seeds 1 2 3 4` | **Colab T4** (~20–25 min per seed) |
+| 2. Extra seeds, MiniLM | `%run train_transformer_seeds.py --model minilm --seeds 1 2 3` | **Colab T4** (~20–30 min per seed) |
+| 3. Unpack the probability files | copy `<model>_seed<k>_{test,ood}.npy` to `reports/robustness/probs/` | local |
+| 4. Seed stability, selective prediction, temperature scaling, cascade (reported run) | `.\run_robustness.ps1` | local CPU |
+| 5. Same analyses for every extra seed + summary | `.\run_seed_sweep.ps1` | local CPU |
+| 6. Multi-run figures for the report | `uv run python src/eval/make_report_figures.py` | local |
+
+Use `%run` (not `!python`) in Colab so that the final zip download works. On Windows run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` first. The analyses read the cached class
+probabilities of `calibration_all_models.py`; outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the
+Logistic Regression result (seed 42 must reproduce 0.8811; it does).
+
+**5. Demo, tests, linting**
 
 ```bash
 uv run uvicorn src.demo.api:app --port 8000
@@ -396,7 +505,8 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="limitations"></a>
 ## Limitations
 
-- **Single training seed** per model; no repeated runs.
+- **Seed variance was measured only for the two fine-tuned transformers** (five and four runs; other models and the 5–50% learning-curve points are single runs). The reported DistilBERT run was the best of its five, the number of repeats is small, GPU runs are not bit-deterministic and the original run cannot be reproduced by its seed.
+- **Temperature and cascade threshold are fitted on part of the OOD data** (20 random cluster splits of one OOD set; the repeats are not independent); a deployment would need a held-out-merchant validation set, and half-set values are not comparable with full-set values.
 - **Classical models were tuned, transformers were not**; the validation set is in-distribution and saturated, so
   tuning cannot select for unseen-merchant generalization (an XGBoost run with default settings scored about
   2 points higher OOD than the tuned one).
@@ -412,10 +522,9 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="future-work"></a>
 ## Future Work
 
-- Repeated runs with several seeds, and hyperparameter optimization for the transformers.
+- Hyperparameter optimization for the transformers (with more seeds), and an audit of the merchant clusters.
 - A formal German and multilingual evaluation on a hand-labelled test set.
-- Calibration on held-out merchants (for example temperature scaling fitted on a validation set that contains
-  unseen merchants) and uncertainty signals other than confidence, such as agreement between models.
+- A validation set that contains held-out merchants, to choose temperature and cascade threshold without using the test data, and uncertainty signals other than confidence, such as agreement between models.
 - A rule for person-to-person payments in the labelling guideline, and evaluation on real, skewed account data.
 
 ---
@@ -438,9 +547,10 @@ log §10.5). The author is responsible for the content of the repository and of 
 
 - Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, `mitulshah/transaction-categorization`.
 - DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT).
-- Sanh et al. (2019). *DistilBERT, a distilled version of BERT.* arXiv:1910.01108.
+- Sanh et al. (2019). *DistilBERT, a distilled version of BERT.* [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).
 - Reimers & Gurevych (2019, 2020). *Sentence-BERT* and *Making monolingual sentence embeddings multilingual using knowledge distillation.*
 - Hendrycks et al. (2020). *Pretrained transformers improve out-of-distribution robustness.* ACL 2020.
-- Guo et al. (2017). *On calibration of modern neural networks.* ICML.
+- Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
+- Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI.
 
-The full reference list is in the report. Licence: see `LICENSE`.
+The full reference list, with links, is in the report (24 references). Licence: see `LICENSE`.

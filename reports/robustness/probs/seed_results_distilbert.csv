@@ -1,0 +1,5 @@
+model,seed,train_minutes,best_epoch,epochs_run,val_macro_f1,test_accuracy,test_macro_f1,ood_accuracy,ood_macro_f1
+distilbert,1,22.2,6.0,6.0,0.9962,0.995,0.996,0.8939,0.912
+distilbert,2,23.1,6.0,6.0,0.9963,0.9943,0.9957,0.8885,0.902
+distilbert,3,16.6,2.0,4.0,0.996,0.9952,0.9962,0.8689,0.8822
+distilbert,4,25.5,4.0,6.0,0.9963,0.9953,0.9964,0.8887,0.9067
