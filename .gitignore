@@ -227,3 +227,8 @@ data/processed/
 data/features_v2/
 reports/calibration/probs/
 *.bak
+reports/robustness/probs/*.npy
+robustness_send/
+*.zip
+robustness_log.txt
+seed_sweep_log.txt

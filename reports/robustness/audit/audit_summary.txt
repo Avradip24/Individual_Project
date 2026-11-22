@@ -1,0 +1,19 @@
+Strict rules: brand (first word shared with <= 30 training keys) or close (ratio >= 85)
+Flagged OOD clusters: 1208 of 1541 (78.4%)
+Flagged OOD rows:     9459 of 16031 (59.0%)
+  brand rule only: 58.5% of OOD rows
+  close rule only: 6.6% of OOD rows
+  (loose, not used) ratio >= 60: 96.7% of OOD rows
+  (loose, not used) ratio >= 70: 73.1% of OOD rows
+  (loose, not used) ratio >= 80: 39.7% of OOD rows
+
+Control: 200 random subsets of 333 OOD clusters (same count as the clean set)
+  logistic_regression                random subsets: mean 0.8857, 2.5-97.5% 0.7929-0.9584; clean set: 0.6800
+  distilbert_finetuned (reported)    random subsets: mean 0.9401, 2.5-97.5% 0.8641-0.9889; clean set: 0.7936
+
+DistilBERT minus Logistic Regression, macro F1 on clean rows (6572 rows), 500 cluster-bootstrap resamples:
+  distilbert_finetuned (reported)    +11.4 pts  (95% CI +6.3 to +24.3)
+  distilbert seed 1                  +8.5 pts  (95% CI +4.1 to +18.5)
+  distilbert seed 2                  +5.6 pts  (95% CI -1.7 to +17.8)
+  distilbert seed 3                  +8.5 pts  (95% CI +2.4 to +15.7)
+  distilbert seed 4                  +13.6 pts  (95% CI +4.5 to +20.8)

@@ -17,6 +17,7 @@ Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project perio
 - [Results — Confidence Calibration](#results--confidence-calibration)
 - [Results — Data Efficiency](#results--data-efficiency)
 - [Results — Inference Cost](#results--inference-cost)
+- [Results — Merchant-Cluster Audit of the OOD Split](#results--merchant-cluster-audit-of-the-ood-split)
 - [Results — Robustness Across Training Seeds](#results--robustness-across-training-seeds)
 - [Results — Confidence, Temperature Scaling and a Cascade](#results--confidence-temperature-scaling-and-a-cascade)
 - [Error Analysis](#error-analysis)
@@ -249,6 +250,42 @@ nodes); the full table is in the log (§11). One machine, one run.
 
 ---
 
+<a id="results--merchant-cluster-audit-of-the-ood-split"></a>
+## Results — Merchant-Cluster Audit of the OOD Split
+
+The merchant key is the first two normalized tokens, and keys are merged when their similarity is at least 85. Spellings
+or suffixes of one brand (for example NETFLIX and NETFLIX ACH, or VERIZON and VERIZON ELM) can therefore become
+different clusters, and one of them can land in training while the other is held out. The audit
+(`merchant_cluster_audit.py`, `merchant_audit_review.py`) compared every OOD cluster with the training keys and flagged
+it when its first word (at least 4 letters, not a generic word) occurs in at most 30 training keys, or when a training
+key is at least 85 similar. The 200 largest flagged clusters were reviewed by hand: does the nearest training merchant
+belong to the same brand? An AI assistant checked the labels against this rule and 32 of 200 were changed, which the
+author accepted.
+
+- **116 of the 200 reviewed clusters (3,563 rows, 22.2% of the OOD rows) are seen brands.** This is a lower bound: the remaining flagged clusters were not reviewed, and under the rule the share cannot exceed about 35%.
+- Macro F1 on the OOD rows **with and without** these clusters:
+
+| Model | All OOD | Without seen brands | Change (pts) |
+|---|---|---|---|
+| Logistic Regression | 0.8811 | 0.8614 | −2.0 |
+| Linear SVM | 0.8543 | 0.8194 | −3.5 |
+| Naive Bayes | 0.8365 | 0.7969 | −4.0 |
+| XGBoost | 0.8191 | 0.7905 | −2.9 |
+| Random Forest | 0.7450 | 0.7300 | −1.5 |
+| Frozen MiniLM + LR | 0.6623 | 0.6403 | −2.2 |
+| DistilBERT, reported run | 0.9329 | 0.9177 | −1.5 |
+| DistilBERT, mean of 5 runs | 0.9072 | 0.8893 | −1.8 |
+| MiniLM (ft), reported run | 0.8767 | 0.8570 | −2.0 |
+| MiniLM (ft), mean of 4 runs | 0.8777 | 0.8589 | −1.9 |
+
+Every model loses 1.3–4.0 points, so the headline scores are optimistic by about two points, but **the order of the
+classical models is unchanged and DistilBERT stays ahead of Logistic Regression in all five runs** (+5.6 points, cluster-bootstrap 95% CI +2.0 to +9.8, in the reported run; +0.3 to +2.8 in the others; mean +2.8). MiniLM is tied with Logistic Regression (mean −0.2).
+A stricter automatic check (333 clusters, 6,572 rows, 41% of OOD) gives scores 9–21 points lower, with DistilBERT's lead
+between +5.6 and +13.6; it is a stress test, not a corrected OOD score (random subsets of the same size give about 0.89 for
+Logistic Regression). The models were **not** retrained on a brand-level split.
+
+---
+
 <a id="results--robustness-across-training-seeds"></a>
 ## Results — Robustness Across Training Seeds
 
@@ -404,11 +441,13 @@ Individual_Project/
 │   │                income_to_utilities.py, inference_cost_analysis.py, learning_curves.py,
 │   │                learning_curve_transformer.py (Colab), german_probe.py,
 │   │                robust_common.py, seed_stability.py, selective_prediction.py, temperature_scaling.py,
-│   │                hybrid_cascade.py, seed_sweep_summary.py, make_report_figures.py, lr_seed_check.py (optional)
+│   │                hybrid_cascade.py, seed_sweep_summary.py, make_report_figures.py, lr_seed_check.py (optional),
+│   │                merchant_cluster_audit.py, merchant_audit_review.py
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
 ├── docs/            methodology_log.md, labeling_guideline.md, figures/
-├── reports/         generated tables and figures (results, calibration, error analysis, ...)
+├── reports/         generated tables and figures (results, calibration, error analysis, ...);
+│                    robustness/audit/ holds the audit tables and the reviewed labels
 ├── run_robustness.ps1 · run_seed_sweep.ps1   (Windows PowerShell drivers for the robustness analyses)
 ├── Dockerfile · docker-compose.yml · requirements-demo.txt
 ├── pyproject.toml · uv.lock
@@ -471,6 +510,17 @@ Use `%run` (not `!python`) in Colab so that the final zip download works. On Win
 probabilities of `calibration_all_models.py`; outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the
 Logistic Regression result (seed 42 must reproduce 0.8811; it does).
 
+**Merchant-cluster audit (optional, uses the cached probabilities)**
+
+```bash
+uv run python src/eval/merchant_cluster_audit.py --close 85 --max-brand-keys 30 --n-control 200 --n-boot 500
+uv run python src/eval/merchant_audit_review.py --export 200        # writes audit_review.csv to label by hand
+uv run python src/eval/merchant_audit_review.py --labels reports/robustness/audit/audit_review_checked.csv
+```
+
+Outputs are in `reports/robustness/audit/` (`audit_clusters.csv`, `audit_f1.csv`, `audit_summary.txt`,
+`audit_reviewed_f1.csv`, `audit_reviewed_summary.txt`). The final run reports 116 same-brand (y) and 84 other (n) clusters.
+
 **5. Demo, tests, linting**
 
 ```bash
@@ -513,6 +563,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 - **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
   sizes are unequal and artificial (see [Dataset](#dataset)). A formal German evaluation was not carried out; the
   informal probe shows a clear generalization gap.
+- **The OOD split leaks some brands**: at least 22.2% of the OOD rows belong to brands that also occur in training (reviewed by one person with an AI check; the 200 largest flagged clusters only). The scores above were not recomputed on a corrected split, and the models were not retrained.
 - Errors come in merchant blocks, so the OOD scores rest on far fewer independent observations than 16,031 rows.
 - Saliency is word-level occlusion on selected examples, not a full attribution study.
 - Cost measured on one machine; GPU inference not measured.
@@ -522,7 +573,8 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="future-work"></a>
 ## Future Work
 
-- Hyperparameter optimization for the transformers (with more seeds), and an audit of the merchant clusters.
+- Hyperparameter optimization for the transformers (with more seeds).
+- A brand-level re-split of the data with all models retrained, so that no brand appears on both sides.
 - A formal German and multilingual evaluation on a hand-labelled test set.
 - A validation set that contains held-out merchants, to choose temperature and cascade threshold without using the test data, and uncertainty signals other than confidence, such as agreement between models.
 - A rule for person-to-person payments in the labelling guideline, and evaluation on real, skewed account data.
@@ -534,7 +586,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 
 An AI assistant (Claude, by Anthropic) was used as a support tool: for discussing how to structure the work,
 for help with writing and debugging parts of the code (the evaluation and error-analysis scripts, the demonstrator
-and the tests), for suggestions of possible analyses, and for help with wording the documentation and the report.
+and the tests), for writing the audit scripts and checking the audit labels (32 of 200 changed, accepted by the author), for suggestions of possible analyses, and for help with wording the documentation and the report.
 The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the
 author, who ran every experiment on a personal computer or on Google Colab, checked the results against the data and
 corrected statements of the assistant that turned out to be wrong (for example the Random Forest / Zelle statement,

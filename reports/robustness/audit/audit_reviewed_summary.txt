@@ -1,0 +1,14 @@
+Reviewed clusters: 200 (116 same brand = y, 84 different = n, 0 unclear/empty)
+Confirmed seen-brand rows: 3563 of 16031 (22.2% of OOD rows)
+Reviewed clusters cover 79% of the rows flagged by the audit
+
+Difference to Logistic Regression without the confirmed clusters (12468 rows), 500 cluster-bootstrap resamples:
+  distilbert_finetuned (reported)    +5.6 pts (95% CI +2.0 to +9.8)   [all OOD rows: +5.2]
+  minilm_finetuned (reported)        -0.4 pts (95% CI -4.0 to +3.7)   [all OOD rows: -0.4]
+  distilbert seed 1                  +2.8 pts (95% CI -2.0 to +8.0)   [all OOD rows: +3.1]
+  distilbert seed 2                  +2.8 pts (95% CI -0.3 to +7.0)   [all OOD rows: +2.1]
+  distilbert seed 3                  +0.3 pts (95% CI -5.5 to +6.4)   [all OOD rows: +0.1]
+  distilbert seed 4                  +2.4 pts (95% CI -2.4 to +7.5)   [all OOD rows: +2.6]
+  minilm seed 1                      +1.6 pts (95% CI -1.8 to +5.4)   [all OOD rows: +1.1]
+  minilm seed 2                      -2.8 pts (95% CI -7.0 to +1.6)   [all OOD rows: -2.4]
+  minilm seed 3                      +0.7 pts (95% CI -2.9 to +4.9)   [all OOD rows: +0.4]

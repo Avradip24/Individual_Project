@@ -1,0 +1,16 @@
+run,f1_all,f1_clean,f1_flagged,change_clean_vs_all
+logistic_regression,0.8811,0.68,0.947,-0.2011
+linear_svm,0.8543,0.7513,0.9127,-0.103
+multinomial_nb,0.8365,0.6356,0.9038,-0.2009
+random_forest,0.745,0.578,0.7621,-0.167
+gradient_boosting,0.8191,0.666,0.8419,-0.1532
+frozen_embedding_logreg,0.6623,0.4588,0.7251,-0.2035
+distilbert_finetuned (reported),0.9329,0.7936,0.9695,-0.1394
+minilm_finetuned (reported),0.8767,0.6985,0.932,-0.1782
+distilbert seed 1,0.912,0.765,0.9528,-0.147
+distilbert seed 2,0.902,0.7358,0.9589,-0.1662
+distilbert seed 3,0.8822,0.7646,0.9247,-0.1177
+distilbert seed 4,0.9067,0.8158,0.9488,-0.0909
+minilm seed 1,0.8923,0.7201,0.9469,-0.1722
+minilm seed 2,0.857,0.6478,0.921,-0.2092
+minilm seed 3,0.8849,0.7145,0.9405,-0.1704
