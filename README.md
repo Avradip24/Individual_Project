@@ -52,7 +52,7 @@ The study compares **eight models** on a **13-category** task, on two test sets:
 Besides accuracy, it covers repeated training runs, confidence calibration and selective prediction, temperature
 scaling, a Logistic-Regression-first cascade, data efficiency, inference cost, a structured error analysis and a
 small FastAPI demonstrator. The complete record of every decision, number and limitation is
-[`docs/methodology_log.md`](docs/methodology_log.md); the written report follows the same structure.
+[`docs/methodology_log.md`](docs/methodology_log.md) (robustness, audit and configuration check: §15–§19); the written report follows the same structure.
 
 ---
 
@@ -226,6 +226,7 @@ Every model was retrained on 5, 10, 25, 50 and 100% of the training set.
   1.8-point margin is about one run-to-run standard deviation, so read it as roughly on par.
 - The dip at 50% looks like run-to-run variance of fine-tuning (single seed), not a real effect (standard deviation
   over five full-data runs: 1.8 points).
+- The 100% point of DistilBERT (0.9329) is the best of its five full-data runs (mean 0.9072), whereas the 5–50% points are single runs, so the curve shows a clear advantage at small sizes, not a precise trend.
 - Low-resource *categories* are only weakly supported: small categories score about 5 points lower at 5% data for
   7 of 8 models, but the gap reverses with full data. What is held out matters more than category size.
 
@@ -247,7 +248,7 @@ Full pipeline (featurization / tokenization included), CPU, batch size 1, 300 OO
 
 Only **Logistic Regression and fine-tuned DistilBERT** lie on the cost–quality frontier: +2.6 points of OOD macro F1
 on average (+5.2 in the reported run) costs about 20× the latency. Parameter counts are not comparable across families (weights vs. coefficients vs. tree
-nodes); the full table is in the log (§11). One machine, one run.
+nodes); the full table is in the log (§11). One machine, one run. Latency is the median of 300 single transactions (batch 1); batched throughput (2,048 transactions, batches of 256) is a separate measurement: Logistic Regression reaches about 6,900 transactions per second in batches (0.14 ms each), against about 330 per second one call at a time (3.05 ms).
 
 ---
 
@@ -260,7 +261,7 @@ different clusters, and one of them can land in training while the other is held
 (`merchant_cluster_audit.py`, `merchant_audit_review.py`) compared every OOD cluster with the training keys and flagged
 it when its first word (at least 4 letters, not a generic word) occurs in at most 30 training keys, or when a training
 key is at least 85 similar. The 200 largest flagged clusters were reviewed by hand: does the nearest training merchant
-belong to the same brand? An AI assistant checked the labels against this rule and 32 of 200 were changed, which the
+belong to the same brand? An AI tool checked the labels against this rule and 32 of 200 were changed, which the
 author accepted.
 
 - **116 of the 200 reviewed clusters (3,563 rows, 22.2% of the OOD rows) are seen brands.** This is a lower bound: the remaining flagged clusters were not reviewed, and under the rule the share cannot exceed about 35%.
@@ -284,6 +285,8 @@ classical models is unchanged and DistilBERT stays ahead of Logistic Regression 
 A stricter automatic check (333 clusters, 6,572 rows, 41% of OOD) gives scores 9–21 points lower, with DistilBERT's lead
 between +5.6 and +13.6; it is a stress test, not a corrected OOD score (random subsets of the same size give about 0.89 for
 Logistic Regression). The models were **not** retrained on a brand-level split.
+
+So "unseen" here means unseen under the merchant key used for clustering. At least 22.2% of the OOD rows are confirmed same-brand, the split is not brand-disjoint, and the experiment supports generalization to merchants whose cluster key is not in training, with headline scores optimistic by about two points.
 
 ---
 
@@ -366,7 +369,7 @@ too sharp. ECE falls in all five runs (0.080–0.112 to 0.056–0.081) and NLL f
 Logistic Regression (0.613). A temperature fitted in-distribution (1.35 for the reported run) leaves the OOD ECE
 at 0.079, i.e. does almost nothing. Logistic Regression needs no scaling (T = 1.23 makes it slightly worse).
 
-**Hybrid cascade** — Logistic Regression first; DistilBERT only if the Logistic Regression confidence is below a
+**Hybrid cascade** (exploratory; it shows the potential of the idea, not an optimized or production-ready configuration) — Logistic Regression first; DistilBERT only if the Logistic Regression confidence is below a
 threshold, chosen on the calibration half as the smallest share sent on whose macro F1 stays within 1 point of
 DistilBERT alone:
 
@@ -423,7 +426,7 @@ evaluation was not carried out (see [Future Work](#future-work)).
 | Hypothesis | Verdict | Evidence |
 |---|---|---|
 | H1 — higher accuracy on unseen merchants | **Supported for fine-tuned DistilBERT only** | Ahead of Logistic Regression in 5 of 5 runs: +2.6 pts on average (range +0.1 to +5.2; reported run +5.2, CI +2.2 to +8.6); fine-tuned MiniLM ties Logistic Regression (−0.3); frozen embedding is worst. The transformers were not tuned, so these are not their maximum scores |
-| H2 — better calibration | **Not supported** as trained; repairable | OOD ECE 0.080–0.112 (five DistilBERT runs) vs. 0.058 (LogReg) on evaluation halves; temperature scaling fitted on held-out merchants cuts NLL by 48–60% |
+| H2 — better calibration | **Not supported** as trained; repairable | Neither transformer is better calibrated than LogReg. Reported runs, OOD ECE: DistilBERT 0.078, MiniLM 0.133, LogReg 0.038. Five DistilBERT runs: 0.080–0.112 vs. 0.058 (LogReg) on evaluation halves; MiniLM was analysed in its reported run only. Temperature scaling (DistilBERT only) fitted on held-out merchants cuts NLL by 48–60% |
 | H3 — better data efficiency | **Supported** (fine-tuned transformers) | 5% data = 0.848 vs. 0.752 for the best classical model; 25% data roughly on par with the best classical at 100% |
 | H4 — larger gains on low-resource categories | **Weakly supported** | ~5-point penalty at 5% data that vanishes with more data |
 
@@ -595,6 +598,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 - **Classical models were tuned, transformers only checked**: four other learning-rate settings of DistilBERT (two seeds each) gave no gain (see the configuration check above), but batch size, epochs and scheduler were not varied; the validation set is in-distribution and saturated, so
   tuning cannot select for unseen-merchant generalization (an XGBoost run with default settings scored about
   2 points higher OOD than the tuned one).
+- **No transaction amount**: neither source dataset has one (the US bank file has description and category only; the Mitul Shah file adds country and currency, which were not used). The models categorize from the text and the debit/credit tag alone; an amount could separate cases that look identical in text, such as a large recurring payment and a small one to the same merchant. The effect was not tested.
 - **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
   sizes are unequal and artificial (see [Dataset](#dataset)). A formal German evaluation was not carried out; the
   informal probe shows a clear generalization gap.
@@ -612,6 +616,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 - A brand-level re-split of the data with all models retrained, so that no brand appears on both sides.
 - A formal German and multilingual evaluation on a hand-labelled test set.
 - A validation set that contains held-out merchants, to choose temperature and cascade threshold without using the test data, and uncertainty signals other than confidence, such as agreement between models.
+- Data that includes the transaction amount (and date, currency), to compare a text-only model with a text-plus-amount model on the same merchant-held-out split.
 - A rule for person-to-person payments in the labelling guideline, and evaluation on real, skewed account data.
 
 ---
@@ -619,12 +624,12 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="ai-use-disclosure"></a>
 ## AI-Use Disclosure
 
-An AI assistant (Claude, by Anthropic) was used as a support tool: for discussing how to structure the work,
+AI tools were used as support tools: for discussing how to structure the work,
 for help with writing and debugging parts of the code (the evaluation and error-analysis scripts, the demonstrator
-and the tests), for writing the audit scripts and checking the audit labels (32 of 200 changed, accepted by the author), for suggestions of possible analyses, and for help with wording the documentation and the report.
+and the tests), for writing the audit scripts and checking the audit labels (the author labelled the 200 largest flagged clusters by hand; the AI check proposed changes to 32 of them, which the author reviewed and accepted), for suggestions of possible analyses, and for help with wording the documentation and the report.
 The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the
 author, who ran every experiment on a personal computer or on Google Colab, checked the results against the data and
-corrected statements of the assistant that turned out to be wrong (for example the Random Forest / Zelle statement,
+corrected statements of the AI tools that turned out to be wrong (for example the Random Forest / Zelle statement,
 log §10.5). The author is responsible for the content of the repository and of the report.
 
 ---

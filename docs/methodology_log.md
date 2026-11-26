@@ -6,12 +6,40 @@ directly into the report's Methodology and Results chapters.
 
 ---
 
-## 0. Progress Summary (as of 7 November 2026 — Phases 4-5)
+## 0. Progress Summary (as of 25 November 2026 — final phase)
 
-Status relative to the exposé's phase plan: the experiments and error
-analysis (Phase 3) and the demonstrator (Phase 4) are done; what remains
-is the repository clean-up, the report and the presentation (Phase 5).
-The project ends on 2 December 2026.
+Status relative to the exposé's phase plan: the experiments, the error
+analysis, the robustness analyses (§15-§18) and the demonstrator are done;
+the report (19 pages) is in its final read-through. What remains is the
+supervisor meeting (26 November), the clean-clone reproducibility check, the
+presentation and the submission on 2 December 2026. Report changes are frozen
+on 28 November.
+
+**What changed since the 7 November version (summary, details in §15-§18):**
+
+- **Repeated training runs (§15).** DistilBERT was trained five times and
+  fine-tuned MiniLM four times. The reported DistilBERT run (0.9329) was the
+  best of five; the mean is 0.9072 (SD 0.0183, range 0.8822-0.9329).
+  DistilBERT is ahead of Logistic Regression in all five runs, by +2.6 points
+  on average (+0.1 to +5.2). MiniLM ties Logistic Regression (mean -0.3).
+  The "single seed" limitation of §7-§12 is therefore partly removed.
+- **Selective prediction, temperature scaling and a cascade (§16).** The
+  earlier statement that DistilBERT's confidence cannot flag its mistakes was
+  **retracted as a general claim**: it holds for the reported run and seed 4
+  but not for seeds 1-3. A temperature of about 3, fitted on held-out OOD
+  clusters, cuts the NLL by 48-60% in every run. A Logistic-Regression-first
+  cascade recovers 68% of DistilBERT's gain (pooled) while sending 8.8% of the
+  transactions to DistilBERT.
+- **Audit of the OOD split (§17).** At least 22.2% of the OOD rows belong to
+  brands that also occur in training. Without them every model scores 1.3-4.0
+  points lower; the ranking and DistilBERT's lead are unchanged.
+- **Small transformer sensitivity check (§18).** Four other learning rates
+  (eight DistilBERT runs) gave no gain over the default setting.
+- **Report wording fixes.** The statement that the OOD set is never used was
+  narrowed (the post-hoc analyses use cluster-disjoint OOD halves, §16); the
+  abstract's data-efficiency claim now says "fine-tuned transformers"; the
+  two Linear SVM scores (0.8543 calibrated, 0.8514 raw) are explained where
+  they appear.
 
 **Completed so far:**
 
@@ -59,7 +87,8 @@ The project ends on 2 December 2026.
 - **Reproducible pipeline**, versioned in a private Git repo (see §14 for
   what is and is not in the repository).
 
-**Headline finding so far:** the central hypothesis is supported for
+**Headline finding (single reported run; see §15 for the five-run average,
++2.6 points instead of +5.2):** the central hypothesis is supported for
 one of two fine-tuned transformers, with important nuances (full table
 in §8). On unseen merchants, fine-tuned DistilBERT reaches **93.3%** OOD
 macro F1 against **88.1%** for the best tuned classical model (Logistic
@@ -97,7 +126,8 @@ calibration**. On unseen merchants fine-tuned DistilBERT has an ECE of
 its confidence carries almost no information about correctness: **91% of
 its wrong OOD predictions are made at over 90% confidence** (89% for
 fine-tuned MiniLM, 24% for Logistic Regression, 13% for XGBoost), so a
-confidence threshold cannot be used to flag its mistakes (§9). On the
+confidence threshold cannot be used to flag its mistakes in the reported run
+(§9; this depends on the training run, see §16). On the
 other side, DistilBERT trained on 5% of the data (2,798 rows) already
 reaches 84.8% OOD macro F1, which Logistic Regression needs about five
 times as much labelled data to match, and DistilBERT with 25% of the
@@ -120,12 +150,17 @@ DistilBERT, so multilingual pretraining did not help on these strings.
 - Limitations to state in the report (the error analysis itself is
   complete, §10): saliency is word-level occlusion on a handful of
   examples plus one aggregate over the wrapper cluster, not a full
-  attribution study; the models are single-seed; the wrapper
+  attribution study; seeds were repeated only for the two fine-tuned
+  transformers (§15) and every other model is a single run; the wrapper
   counterfactual covers one template family; the hand-labelling columns
   of the two example CSVs (`verdict`, `note`) were not filled in.
-- Optional extensions of the calibration work: risk-coverage
-  (selective-prediction) curves and temperature scaling for the
-  transformers (§9).
+- ~~Optional extensions of the calibration work: risk-coverage curves and
+  temperature scaling~~ — **done in §16.**
+- **Still open (stated as future work in the report):** a brand-level
+  re-split with all models retrained; a wider transformer hyperparameter
+  search with more seeds; a validation set that contains held-out merchants;
+  a person-to-person rule in the labelling guideline; a hand-labelled German
+  test set.
 - Repository clean-up (remove draft files, fix script usage lines),
   public repository with README and regeneration instructions (the README
   is drafted; the repository is still private and must be made public at
@@ -201,6 +236,8 @@ Four categories (Housing, Other, Insurance, Groceries, Education, Travel) are en
 
 **Known limitation — no German/multilingual data in the training set.** Both sources are English-language, drawn from US/UK/Australia/India/Canada. A German-language test set was planned from the student's own bank export but descoped per supervisor guidance (see §4).
 
+**Known limitation — no transaction amount.** Neither source has an amount column: the US bank file has two columns (description with a `[debit]`/`[credit]` tag, and raw category); the Mitul Shah parquet has `transaction_description`, `category`, `country` and `currency` (checked 25 Nov). Country and currency were not used as features, so both sources give the models the same input kind: text plus the direction tag. An amount could separate cases that look identical in text (for example a large recurring payment and a small one to the same merchant); this was not tested and no size of effect is claimed. Future work: data with amount (and date), comparing text-only against text-plus-amount on the same merchant-held-out split. Raised by the supervisor.
+
 **Known limitation — part of the data is synthetic.** The DoDataThings source is tagged "Synthetic" on its dataset card and described by its author as generated to model real bank-statement patterns, so about half of the rows are generated text. Absolute scores may therefore not transfer to real bank statements, and templated generation may explain why whole unseen merchants and templates fail as blocks (§10.5). Whether the mitulshah rows are real or synthetic is not stated on its card as far as checked, so the share of synthetic data overall is uncertain. State this in the report's limitations.
 
 ---
@@ -255,6 +292,8 @@ Before the formal hand-labeled German OOD set exists, a quick informal check was
 **Follow-up:** done on 9 November 2026 with the other models and a gibberish control, see §4.2. In the re-run, DistilBERT again scores 4/10, but 5 of its 6 wrong predictions (not 4 of 6) are Transportation: EDEKA is also predicted Transportation at 83%, which matches the 82.9% confidence listed above, so the count above appears to have missed it. The re-run output is the reference.
 
 ### 4.2 Follow-up Probe: Four Models and a Gibberish Control (illustrative, not a metric)
+
+> **Report note (25 November):** the report's German-probe paragraph (Section IV-G) must say that **five of six** wrong DistilBERT predictions are Transportation (the earlier "four of six" was a miscount, corrected here and in §4.1).
 
 `src/eval/german_probe.py` runs the same 10 strings (2 English controls, 8 German) through fine-tuned DistilBERT, fine-tuned multilingual MiniLM, frozen multilingual MiniLM + LogReg and Logistic Regression v2, with the same scoring as §4.1 (predicted label must equal the expected category). Output: `reports/german_probe/german_probe.csv`. **Ten hand-picked strings: no statistical claim can be drawn from this.**
 
@@ -473,7 +512,7 @@ For reference, the untuned v1 baselines (§5) scored 0.8364 (Linear SVM), 0.8240
 - **Accuracy on unseen merchants:** fine-tuned DistilBERT beats the best tuned classical model (Logistic Regression, v2) by 5.2 points and shows the smallest in-distribution-to-OOD drop (6.3%, against 11.5-22.0% for the classical models). Fine-tuned MiniLM does **not** beat it (87.7% vs 88.1%, within noise), although its relative drop (11.8%) is similar to the best classical model's. Under a merchant-clustered bootstrap the DistilBERT advantage holds (+5.2 points over Logistic Regression, 95% CI +2.2 to +8.6), while fine-tuned MiniLM and Logistic Regression are statistically indistinguishable (−0.4 points, CI −3.4 to +2.9) and the ordering among the tuned classical models is not established (§10.5).
 - **Fine-tuning, not the architecture:** the frozen MiniLM embedding underperformed every classical model (66.2%), while the same model fine-tuned reaches 87.7% (+21.4 points). "Transformers" as a category did not automatically win; adapting a pretrained transformer to this noisy short-text task is what helped.
 - **Fair baselines matter:** against the untuned v1 baselines the gap to DistilBERT looked like 9.6 points; with the exposé's character n-grams, hand-engineered features and one tuning protocol it is 5.2 points. The report should present the v2 numbers as the main comparison and v1 as a reference. The transformers were not tuned, so this comparison is conservative against them.
-- **Calibration: not supported.** On unseen merchants the transformers are *not* better calibrated (OOD ECE: XGBoost 0.032, Logistic Regression 0.038, DistilBERT 0.078, Linear SVM 0.074 after calibration, fine-tuned MiniLM 0.133). DistilBERT and MiniLM are near-certain about almost everything: 91% and 89% of their wrong OOD predictions come with over 90% confidence, against 24% for Logistic Regression and 13% for XGBoost (§9). For a user-facing tool this means a confidence threshold would work with the classical models and not with the transformers.
+- **Calibration: not supported.** On unseen merchants the transformers are *not* better calibrated (OOD ECE: XGBoost 0.032, Logistic Regression 0.038, DistilBERT 0.078, Linear SVM 0.074 after calibration, fine-tuned MiniLM 0.133). DistilBERT and MiniLM are near-certain about almost everything: 91% and 89% of their wrong OOD predictions come with over 90% confidence, against 24% for Logistic Regression and 13% for XGBoost (§9). For a user-facing tool this means a confidence threshold would work with the classical models and not with the transformers. **Evidence base (26 Nov):** the five-run range (OOD ECE 0.080-0.112 against 0.058 for Logistic Regression, on evaluation halves, §16) is for DistilBERT only; fine-tuned MiniLM was analysed for calibration in its reported run only (0.133 against 0.038 on the full OOD set), and temperature scaling was evaluated for DistilBERT only.
 - **Data efficiency: supported for the fine-tuned transformers.** With 5% of the training data DistilBERT scores 0.848 OOD macro F1 and fine-tuned MiniLM 0.762, against 0.752 for the best classical model at that size. Logistic Regression needs roughly 14,000 rows (five times as much) to match DistilBERT's 5% score, and DistilBERT with 25% of the data beats every classical model trained on 100% (§12). The frozen embedding is the worst model at every size.
 - **Low-resource categories: only weakly supported.** At the smallest data size, small categories score about 5 points lower than large ones for 7 of 8 models, but the gap reverses by full data and category size does not predict difficulty; the medium group, which contains Income and Other, is hardest, largely because of one unseen Income template (Zelle payments, §10.5) (§12).
 - **Cost:** DistilBERT is about 20 times slower per transaction than Logistic Regression (62 ms against 3 ms median on CPU) for +5.2 points of OOD macro F1; fine-tuned MiniLM is slower than Logistic Regression and not better (§11).
@@ -567,13 +606,16 @@ For reference, the untuned v1 baselines (§5) scored 0.8364 (Linear SVM), 0.8240
 - **Random Forest is underconfident everywhere** (mean confidence 0.55 against accuracy 0.73 OOD; ECE 0.155 even in-distribution): its averaged tree votes give probabilities that are systematically too low.
 - **Naive Bayes is badly overconfident** (OOD mean confidence 0.966 against accuracy 0.815), the usual behaviour of its independence assumption.
 
+> **Update (25 November):** the single-run statements in §8-§12 were revisited with repeated seeds (§15), a confidence analysis (§16), an audit of the OOD split (§17) and a small transformer sensitivity check (§18). The numbers in the table above are the *reported run*; the five-run DistilBERT mean is 0.9072 and the margin over Logistic Regression is +2.6 points on average (range +0.1 to +5.2). The sentence "the transformers were not tuned, so this comparison is conservative against them" now refers to §18: four other learning rates gave no gain.
+
 **Caveats to state in the report:**
 - The Linear SVM's calibrator was fitted on the in-distribution validation split, so its OOD ECE reflects a calibrator that never saw unseen merchants, and it is the only model with an explicit calibration step.
 - With 10 equal-width bins and most predictions in the top bin for the confident models, ECE is dominated by that single bin; the "mean confidence when wrong" and "wrong >0.9" columns describe the overconfidence more directly.
-- Single run of each model; the OOD rows are clustered by merchant.
-- The calibration of fine-tuned models depends on training settings that were not tuned (default learning rate, 6-epoch ceiling with early stopping).
+- Single run of each model (the repeated runs are in §15-§16); the OOD rows are clustered by merchant.
+- The calibration of fine-tuned models depends on training settings that were not tuned (default learning rate, 6-epoch ceiling with early stopping; a small check in §18).
+- **Correction (25 November):** the finding that confidence "cannot flag" DistilBERT's errors is true for the reported run and seed 4 but not for seeds 1-3 (§16).
 
-**Optional extensions, not done:** temperature scaling of the transformers fitted on the validation split (expected to fix in-distribution calibration but, since validation is in-distribution, not necessarily OOD), and risk-coverage curves (OOD accuracy if each model may abstain on its lowest-confidence predictions), which would show the practical consequence of the finding above.
+**Extensions, now done (§16):** temperature scaling fitted on held-out OOD merchant clusters (a temperature fitted on the in-distribution validation split is of little use: 1.35 for the reported run, OOD ECE stays 0.079), and risk-coverage curves for Logistic Regression and every DistilBERT run.
 
 ---
 
@@ -830,7 +872,7 @@ One table for the report, drawing together the training costs (§5.1, §6, §7, 
 
 **Reading.** Fine-tuning DistilBERT costs about 23 minutes on a free GPU, which is not a large training bill; the price of the +5.2 points over Logistic Regression is paid mainly at inference (about 20 times the latency, §11) and in memory. Parameter counts are not comparable across families (coefficients, tree nodes, weights), and the classical models' parameter counts reflect the 38,914-feature input, not model complexity.
 
-**Caveats.** Classical training times are rough single measurements, not a controlled benchmark, and exclude the hyperparameter search except for XGBoost. The transformers were not tuned, so their cost is one training run. The three-epoch DistilBERT run, the learning-curve retrainings (§12) and the Colab sessions' set-up time are not included. GPU time is a free Colab T4 and varies by session. Energy use was not measured.
+**Caveats.** Classical training times are rough single measurements, not a controlled benchmark, and exclude the hyperparameter search except for XGBoost. The transformers were not tuned, so their cost in the table is one training run (the small learning-rate check of §18 added eight further runs of 21-24 minutes each; the repeated-seed runs of §15 added eight more). The three-epoch DistilBERT run, the learning-curve retrainings (§12) and the Colab sessions' set-up time are not included. GPU time is a free Colab T4 and varies by session. Energy use was not measured.
 
 ---
 
@@ -924,9 +966,175 @@ One table for the report, drawing together the training costs (§5.1, §6, §7, 
 
 **Data provenance:** both raw sources are public Hugging Face datasets under MIT (§1); nothing personal was used.
 
-**Seeds and versions:** seed 42 for the data split and sampling. Python 3.12, dependencies locked in `uv.lock`.
+**Seeds and versions:** seed 42 for the data split and sampling. Python 3.12, dependencies locked in `uv.lock`. The reported DistilBERT/MiniLM runs did not fix the seed of the classification head, so they cannot be reproduced by seed alone (§15); the repeat script `train_transformer_seeds.py` sets the seed before the model is created. GPU training is not bit-deterministic.
+
+**Scripts added after 7 November (§15-§18):** `src/models/train_transformer_seeds.py` and `train_transformer_sensitivity.py` (Colab, GPU); `src/eval/seed_stability.py`, `selective_prediction.py`, `temperature_scaling.py`, `hybrid_cascade.py`, `seed_sweep_summary.py`, `lr_seed_check.py`, `make_report_figures.py`, `robust_common.py`; `src/eval/merchant_cluster_audit.py` and `merchant_audit_review.py`; drivers `run_robustness.ps1` and `run_seed_sweep.ps1`. Outputs: `reports/robustness/` (seed results and summaries), `reports/robustness/audit/` (audit tables and the reviewed labels) and `reports/robustness/sensitivity/` (33 files: predictions and `sensitivity_results_distilbert.csv`). The README (section "Reproducing the results") lists the commands.
 
 **Known clean-up items (before the repository goes public):** remove draft copies of this log, `main.py` and the empty `mkdir` file; fix script usage lines; mark the v1 scripts as legacy; replace the stale `docs/methodology_log.md` with this file.
+
+---
+
+## 15. Robustness to Training Seeds
+
+**Question.** All results in §5-§12 come from one training run per model. How much does the OOD score depend on that run?
+
+**Design.** DistilBERT was trained four more times (seeds 1-4) and fine-tuned MiniLM three more times (seeds 1-3) with the configuration of §7 (class-weighted cross-entropy, max length 32, batch size 16, learning rate 5e-5, at most six epochs, early stopping on validation macro F1 with patience 2) and the same data (`src/models/train_transformer_seeds.py`, Colab T4). Only predictions are kept. The seed is set before the model is created. The original runs did not fix the seed of the classification head, so the reported run cannot be reproduced by its seed and is treated as one more draw: five runs for DistilBERT, four for MiniLM. Logistic Regression is deterministic for given training data; the only random step is the 40% subset used to choose C, repeated with five seeds (`lr_seed_check.py`): seeds 42 and 1 choose C = 10 (0.8811, the reported value), seeds 2-4 choose C = 30 (0.8781). The 0.3-point spread changes no conclusion, so the tables keep 0.8811.
+
+**Results (OOD macro F1).**
+
+| Run (seed) | DistilBERT | vs. Logistic Regression (pts) | MiniLM | vs. Logistic Regression (pts) |
+|---|---|---|---|---|
+| 42 (reported) | 0.9329 | +5.2 | 0.8767 | -0.4 |
+| 1 | 0.9120 | +3.1 | 0.8923 | +1.1 |
+| 2 | 0.9020 | +2.1 | 0.8570 | -2.4 |
+| 3 | 0.8822 | +0.1 | 0.8849 | +0.4 |
+| 4 | 0.9067 | +2.6 | - | - |
+| Mean | 0.9072 | +2.6 | 0.8777 | -0.3 |
+| SD | 0.0183 | | 0.0152 | |
+| Min-max | 0.882-0.933 | | 0.857-0.892 | |
+
+**Findings.**
+- In-distribution the runs are almost identical (DistilBERT 0.9957-0.9964, SD 0.0003; validation 0.9960-0.9963 in the four extra runs), but on unseen merchants they spread by about five points. A validation set from the same merchants cannot choose among such runs.
+- DistilBERT is first among the eight models in every run and ahead of Logistic Regression in all five; the reported run (+5.2) was the best of the five. The weakest run (seed 3) also trained for the fewest epochs (best validation epoch 2, stopped after 4); with five runs this cannot be tested as a cause.
+- Fine-tuned MiniLM ranks second or third and is below Logistic Regression in two of four runs: tied.
+- Differences of one to two points between single transformer runs (such as DistilBERT's dip at 50% of the data in §12) are within the run-to-run noise (SD 1.8 points for DistilBERT, 1.5 for MiniLM).
+- Merchant-bootstrap intervals (§10.5) describe the reported run only; the spread between runs is added here.
+
+**Limitations.** Seeds were repeated only for the two fine-tuned transformers and the LR tuning step; every other model and the 5-50% learning-curve points are single runs. GPU training is not bit-deterministic.
+
+---
+
+## 16. Confidence: Selective Prediction, Temperature Scaling and a Cascade
+
+**Scripts.** `selective_prediction.py`, `temperature_scaling.py`, `hybrid_cascade.py`, `seed_sweep_summary.py`, `make_report_figures.py` (inputs: the saved OOD probabilities/logits of Logistic Regression and every DistilBERT run; drivers `run_robustness.ps1`, `run_seed_sweep.ps1`).
+
+**Protocol (important).** Temperature and cascade threshold are chosen on data, so they must not be scored on the same rows. The OOD merchant clusters are split 20 times at random into two disjoint halves; the temperature or the threshold is chosen on one half and evaluated on the other, so no row is used for choosing and for scoring at once. Values on such half-sets are not comparable with full-set values in §9. The headline model comparison (§8) is unaffected: it uses only the in-distribution validation split for selection. (The wording of the report was corrected on 25 November to say exactly this.)
+
+**Selective prediction.** Rank OOD predictions by confidence (maximum class probability), answer only the most confident share (coverage), report the error rate among the answered rows, AURC (area under the risk-coverage curve, lower is better) and the coverage at which the error rate is at most 5% (C@5%).
+
+| Run | AURC | C@5% (%) | T | ECE | ECE after T | NLL | NLL after T |
+|---|---|---|---|---|---|---|---|
+| 42 (reported) | 0.061 | 18 | 3.06 | 0.080 | 0.067 | 1.11 | 0.47 |
+| 1 | 0.035 | 83 | 3.03 | 0.096 | 0.079 | 1.12 | 0.49 |
+| 2 | 0.027 | 71 | 3.24 | 0.103 | 0.056 | 1.25 | 0.50 |
+| 3 | 0.028 | 76 | 2.61 | 0.112 | 0.081 | 1.00 | 0.52 |
+| 4 | 0.068 | 25 | 2.99 | 0.103 | 0.069 | 1.21 | 0.53 |
+| Mean | 0.044 | 55 | 2.99 | 0.099 | 0.070 | 1.14 | 0.50 |
+| Logistic Regression | 0.037 | 55 | 1.23 | 0.058 | 0.089 | 0.61 | 0.63 |
+
+- Logistic Regression has the shape of a useful confidence signal: error near zero for the most confident third, rising towards its 14.7% overall (AURC 0.037; 55% of predictions answerable at 5% error).
+- DistilBERT has no single shape. In seeds 1-3 the error rate in the confident half stays low (0.6-5.9% at 50% coverage, against 3.3% for LR), AURC 0.027-0.035 is better than LR's, and coverage at 5% risk is 71-83%. In the reported run and seed 4 the confident answers already contain many errors (6.5% and 10.9% at 50% coverage), AURC 0.062 and 0.068, coverage at 5% risk 18% and 25%.
+- **Correction:** the earlier claim (§0, §8, §9) that DistilBERT's confidence cannot flag its mistakes is true only for the reported run and seed 4. Why runs differ was not tested; a plausible reason is that a large template (for example Zelle) is learnt confidently in some runs and confidently missed in others.
+- Merchant bootstrap of the reported run: at 90% coverage DistilBERT's error rate is 3.3 points lower than LR's (95% CI +0.3 to +6.8); at 50% coverage LR is 3.1 points lower and the interval includes zero (-11.3 to +0.4). Over all runs DistilBERT is clearly better at full coverage (error 10.9% on average against 14.7%).
+
+**Temperature scaling.** p = softmax(z / T), T chosen by minimizing NLL on the calibration half. T is about 3 in every DistilBERT run (2.6-3.2): the logits are roughly three times too sharp. After scaling the ECE falls in all five runs (0.080-0.112 to 0.056-0.081) and the NLL falls by 48-60% (1.00-1.25 to 0.47-0.53), below the unscaled LR (0.613). In the reported run the share of wrong predictions above 0.9 confidence falls from 90% to 55%. A temperature fitted on the in-distribution validation split is of little use (1.35 for the reported run, OOD ECE stays 0.079). LR needs no scaling; fitted on the same halves it gets T = 1.23 and becomes slightly worse (ECE 0.058 to 0.089, NLL 0.613 to 0.635). Scaling is monotone in the logits and changes no prediction or accuracy.
+
+**Cascade (Logistic Regression first, DistilBERT as fallback).** LR answers when its confidence is at least a threshold, otherwise DistilBERT answers. The threshold is the smallest share sent to DistilBERT that keeps the macro F1 within one point of DistilBERT alone on the calibration half; it is then frozen and applied to the evaluation half (20 splits). Only this conservative rule is reported. (An earlier maximum-F1 rule was not kept: its numbers were lost after an interruption and are not in the report.)
+
+| Run | F1 DistilBERT | F1 cascade | Sent to DistilBERT (%) | Gap recovered (%) | ms per item |
+|---|---|---|---|---|---|
+| 42 (reported) | 0.947 | 0.938 | 15.7 | 81 | 12.8 |
+| 1 | 0.927 | 0.917 | 10.0 | 66 | 9.2 |
+| 2 | 0.921 | 0.906 | 6.1 | 36 | 6.8 |
+| 3 | 0.902 | 0.902 | 5.0 | 94 | 6.2 |
+| 4 | 0.921 | 0.913 | 7.1 | 69 | 7.5 |
+| Mean | 0.924 | 0.915 | 8.8 | 68 (pooled) | 8.5 |
+
+Logistic Regression alone reaches 0.897 on these halves. Sending the same share at random would give 0.899, so LR's confidence does point to the transactions where DistilBERT helps. Gap recovered = (cascade - LR) / (DistilBERT - LR). Expected cost per item = 3.05 ms + share x 62.1 ms (median latencies of §11, batch size 1). Limits: 38-78% of the LR errors are confident enough to bypass DistilBERT and cannot be corrected, and when DistilBERT is only slightly better (seed 3, +0.5 points) there is little to recover. A curve over all thresholds on all OOD rows (Fig. 18 in the report) is descriptive: its peak is read from the same rows it is measured on and is not a tuned result; Table 18 (threshold chosen on one half, scored on the other) is the result to quote.
+
+**Limitations.** The 20 splits are random splits of one OOD set, so repeats are not independent; the chosen temperature and threshold come from part of the OOD data, which a deployment would have to collect; there is no multiple-comparison correction; the analyses are exploratory.
+
+---
+
+## 17. Audit of the OOD Split (Merchant Clusters)
+
+**Question.** The merchant key keeps only the first two tokens and keys are merged at a similarity of at least 85. Two spellings or suffixes of one brand (NETFLIX / NETFLIX ACH, VERIZON / VERIZON ELM) can therefore become different clusters, and one can fall into training while the other is held out. How unseen are the "unseen" merchants?
+
+**Method** (`merchant_cluster_audit.py`, `merchant_audit_review.py`).
+1. For each OOD cluster, find the nearest training key with `rapidfuzz`.
+2. **Flag** a cluster if its first word (at least four letters, not in a generic-word list, and in at most 30 training keys) also starts a training key, or if its key is at least 85% similar to a training key. A first version flagged 95% of clusters and was replaced by this strict rule. The strict rule flags 59% of the OOD rows, which overstates the problem (generic first words such as MONTHLY, CASH, UNITED are not brands).
+3. **Manual review** of the 200 largest flagged clusters (79% of the flagged rows): is the OOD merchant the same brand as the nearest training merchant? The author labelled; an AI tool checked the labels against the stated rule and 32 of 200 were changed, which the author accepted (disclosed in the AI-use statement). Several of the author's labels had been reversed against the rule; the corrected file is `audit_review_checked.csv`.
+4. **Result:** 116 clusters are the same brand (Netflix, Verizon, Chevron, Xfinity, JetBlue, Lyft, Dunkin), 84 are not (Home Depot against Office Depot). The 116 clusters hold 3,563 rows = **22.2% of the 16,031 OOD rows**.
+5. **Meaning of the number.** The 200 clusters are the largest flagged ones, not a random sample, so 22.2% is not an estimate of the overlap in the whole OOD set. It is counted directly (3,563 of 16,031 rows), nothing is extrapolated. It is a **lower bound**: unreviewed flagged clusters and brand pairs the rule cannot detect (different first word) would add to it; under the rule the share cannot exceed about 35%.
+6. **Sensitivity analysis.** Remove exactly the 3,563 rows and recompute macro F1 with the already trained models (no retraining).
+
+| Model | All OOD | Without seen brands | Change (pts) |
+|---|---|---|---|
+| Logistic Regression | 0.8811 | 0.8614 | -2.0 |
+| Linear SVM | 0.8543 | 0.8194 | -3.5 |
+| Naive Bayes | 0.8365 | 0.7969 | -4.0 |
+| XGBoost | 0.8191 | 0.7905 | -2.9 |
+| Random Forest | 0.7450 | 0.7300 | -1.5 |
+| Frozen MiniLM + LR | 0.6623 | 0.6403 | -2.2 |
+| DistilBERT, reported run | 0.9329 | 0.9177 | -1.5 |
+| DistilBERT, mean of 5 runs | 0.9072 | 0.8893 | -1.8 |
+| MiniLM, reported run | 0.8767 | 0.8570 | -2.0 |
+| MiniLM, mean of 4 runs | 0.8777 | 0.8589 | -1.9 |
+
+**Findings.**
+- Every model loses 1.3-4.0 points (DistilBERT 1.3-2.3 across its five runs), so the headline scores are optimistic by about two points, more for some classical models. The order of the classical models is unchanged.
+- DistilBERT stays ahead of Logistic Regression in all five runs: +5.6 points (95% CI +2.0 to +9.8) in the reported run, +0.3 to +2.8 in the others (mean +2.8, against +2.6 on all rows). MiniLM stays tied with LR (mean -0.2, range -2.8 to +1.6).
+- On the removed rows alone the good models reach 0.95-1.00 (LR 0.961, DistilBERT 0.987 in the reported run): the leak makes the OOD set easier, as expected.
+- **Stress test.** A stricter automatic subset (333 clusters, 6,572 rows, 41% of OOD) whose first word occurs in no training key and which are not close to any training key: all models score 9-21 points lower (LR 0.680, Linear SVM 0.751, DistilBERT 0.794 in the reported run, 0.736-0.816 across its five runs), and DistilBERT is ahead of LR by +5.6 to +13.6. It is not a random sample (random subsets of the same size give about 0.89 for LR) and not a corrected OOD score.
+
+**Wording to keep in the report.** "Unseen merchant" means an unseen merchant cluster under this key, not necessarily a new brand in the real-world sense. Do not claim that every OOD merchant is truly unseen.
+
+**Limitations / future work.** Labels from one person with an AI check; only the largest flagged clusters reviewed; no retraining on a corrected split. A brand-level re-split with all models retrained is listed as future work.
+
+---
+
+## 18. Transformer Sensitivity Check (Learning Rate, Warm-up, Weight Decay)
+
+**Question.** Both transformers used the library-default learning rate (5e-5), no warm-up, no weight decay. Is the result an artefact of untuned settings?
+
+**Design** (`src/models/train_transformer_sensitivity.py`, Colab T4, 21-24 minutes per run). DistilBERT was trained with four other settings, each with seeds 1 and 2 (eight runs): learning rates 2e-5, 3e-5, 5e-5 and 1e-4, all with 10% warm-up steps and weight decay 0.01. Everything else as in §7 (class-weighted loss, max length 32, batch size 16, at most six epochs, early stopping). The 5e-5 setting isolates the effect of warm-up and weight decay. Warm-up is passed as a number of steps (the installed `transformers` version no longer accepts `warmup_ratio`; the first smoke test failed with that error and the script was fixed before the real runs).
+
+| Learning rate | Seed 1 | Seed 2 | Mean | vs. Logistic Regression (pts) |
+|---|---|---|---|---|
+| 5e-5 default (§15) | 0.9120 | 0.9020 | 0.9070 | +2.6 |
+| 2e-5 | 0.9151 | 0.8977 | 0.9064 | +2.5 |
+| 3e-5 | 0.9035 | 0.9160 | 0.9098 | +2.9 |
+| 5e-5 (+ warm-up, decay) | 0.8909 | 0.9110 | 0.9010 | +2.0 |
+| 1e-4 | 0.9030 | 0.8654 | 0.8842 | +0.3 |
+
+**Findings.**
+- In-distribution nothing separates the settings (validation macro F1 0.9956-0.9966, test 0.9958-0.9964), so this validation set cannot choose among them and the OOD results are reported as a sensitivity analysis, not as tuning on the test data.
+- OOD: the eight runs score 0.865-0.916 (mean 0.900) against 0.882-0.933 (mean 0.907) for the five default runs. No setting is clearly better; the means of the settings (0.884-0.910) differ by 2.6 points at most, about the spread between the two seeds of one setting (1.3-3.8 points). No run reaches the reported 0.9329.
+- Only 1e-4 is worse: one run (0.8654) is below every default run and 1.6 points below LR; its other seed (0.9030) is in the usual range.
+- Seven of eight runs are ahead of Logistic Regression (+1.0 to +3.5 points), so the finding of §8 does not depend on the default configuration.
+- In seven of the eight runs the best epoch was the fifth or sixth of six.
+
+**Limitations.** Two seeds per setting cannot resolve differences below about two points; batch size, epoch ceiling, sequence length and scheduler were not varied; only DistilBERT was checked (MiniLM was not). A wider search remains future work. Raw results: `reports/robustness/sensitivity/sensitivity_results_distilbert.csv`.
+
+---
+
+## 19. Report Consistency Points Fixed on 25 November
+
+Points raised in a final review and how they were handled (the report text was checked against the scripts before changing anything):
+
+1. **Two Linear SVM scores (0.8543 and 0.8514).** Both are correct: 0.8543 is the sigmoid-calibrated pipeline used in the ranking (the label is taken from the calibrated probabilities, which changes some predicted classes); 0.8514 is the raw classifier used in the v1 comparison and the learning curves. The main-results paragraph now says so; table captions already carried the footnotes.
+2. **How the 22% was estimated.** The audit paragraph already stated that the 200 clusters are the largest flagged ones (not a random sample), what "flagged" means, that the share is counted directly and is a lower bound, and how the rows were removed (§17).
+3. **Meaning of "unseen merchants".** Section III-B and the limitations say "unseen under this merchant key", not a real-world new brand.
+4. **H1 wording.** H1 and its row in the hypothesis table refer to macro F1 (accuracy is reported next to it).
+5. **Cascade.** Fig. 18 is descriptive; Table 18 (threshold chosen on one cluster half, scored on the other) is the quoted result (§16).
+6. **Temperature-scaling claim in the abstract.** It reads "substantially reduces this overconfidence and improves probabilistic calibration ... whether confidence is a useful signal for rejecting uncertain predictions still depends on the training run".
+7. **Throughput versus latency.** Latency is the median of 300 single transactions at batch size 1 after 20 warm-up calls; throughput is 2,048 transactions in batches of 256 on all CPU threads, both from raw text to label. Throughput is therefore not 1,000 / latency (Logistic Regression: 6,902 per second in batches, 0.14 ms per transaction, against 3.05 ms for one call). The measurement paragraph of §11 and the report states this.
+8. **Use of the OOD set.** The sentence "the OOD set is never used for fitting or hyperparameter choice" was replaced by: model selection for the headline comparison uses only the in-distribution validation split; the post-hoc temperature and cascade analyses are separate and use cluster-disjoint OOD halves (§16).
+9. **Abstract / data efficiency.** "The fine-tuned transformers need less labelled data" (the frozen embedding does not).
+10. **Citations.** Every reference [1]-[24] is cited in the text; every reference is a clickable link; every [n] in the text jumps to its entry.
+
+---
+
+## 20. Review Points Handled on 26 November
+
+1. **H2 evidence.** The hypothesis table and a new paragraph separate the repeated DistilBERT runs from the single reported MiniLM run; neither transformer is better calibrated than Logistic Regression (reported runs: DistilBERT 0.078, MiniLM 0.133, Logistic Regression 0.038).
+2. **Data efficiency.** The table, plot and text were checked against §8 (DistilBERT 0.8478 / 0.8629 / 0.8995 / 0.8761 / 0.9329). Caveat added: the 100% point is the best of five full-data runs (mean 0.9072), the 5-50% points are single runs, so the curve is not a precise trend.
+3. **Meaning of "unseen".** Added to §17 and the report: unseen under the merchant key; at least 22.2% of OOD rows are confirmed same-brand; the split is not brand-disjoint; the experiment supports generalization to new cluster keys, with scores optimistic by about two points.
+4. **Cascade wording.** Called exploratory and a demonstration of potential, not an optimized, production-ready configuration; the threshold was chosen on one cluster half and scored on the other.
+5. **AI-use statement.** No tool is named; it says AI tools were used, that the author labelled the 200 clusters by hand, that an AI tool checked the labels and proposed changes to 32, and that the author reviewed and accepted them and is responsible for the audit and its results.
+6. **Grammar.** "(detailed in Section V-E). the two..." became "(detailed in Section V-E): the two...".
+7. **No transaction amount.** Neither source has an amount (§1); added as a limitation and as future work.
+8. **Not changed.** Figure sizes (the two-column format and gaps after figures were kept); the 30 external links still have to be opened once before submission.
 
 ---
 
@@ -958,3 +1166,8 @@ One table for the report, drawing together the training costs (§5.1, §6, §7, 
 - Added §13 (demonstrator: FastAPI, web UI, Docker, 34 passing tests) and §14 (reproducibility: what is git-ignored, what ran on Colab versus the laptop, clean-up items). Updated §0 to 7 November 2026 (phases 4-5; demo and error analysis done), recorded the dataset licences in §1 (both MIT; DoDataThings tagged Synthetic) and added a synthetic-data limitation. Merged and checked against all earlier draft copies of the log: nothing in them was missing from this version.
 - Added §11.1: one combined training-and-inference cost table (parameters, hardware, training time, size, latency, memory, OOD macro F1) for all eight models, for the report.
 - Added §4.2: the planned follow-up to the German probe (same 10 strings on DistilBERT, fine-tuned MiniLM, frozen MiniLM + LogReg and Logistic Regression v2, plus a gibberish control, `src/eval/german_probe.py`). Multilingual pretraining did not help (MiniLM 4/10 = DistilBERT 4/10); the Transportation-fallback hypothesis is only partly supported; no model predicts Other for meaningless strings. Corrected the §4.1 count to 5 of 6 wrong predictions being Transportation.
+- 25 November: added §15 (repeated seeds: DistilBERT five runs, MiniLM four, mean OOD macro F1 0.9072 and 0.8777; DistilBERT ahead of Logistic Regression in all five runs, +2.6 points on average, +0.1 to +5.2; reported run was the best of five; Logistic Regression tuning-subset seeds 0.8811 / 0.8781).
+- 25 November: added §16 (selective prediction, temperature scaling with cluster-disjoint calibration/evaluation halves, Logistic-Regression-first cascade with the conservative threshold rule). **Retracted** the general claim that DistilBERT's confidence cannot flag its errors (true for the reported run and seed 4 only). Temperature about 3 cuts NLL by 48-60%; cascade recovers 68% of the gap while sending 8.8% to DistilBERT.
+- 25 November: added §17 (audit of the OOD split: at least 22.2% of the OOD rows are brands also seen in training; all models lose 1.3-4.0 points without them; ranking and DistilBERT's lead unchanged; stress subset of 333 clusters).
+- 25 November: added §18 (DistilBERT learning-rate / warm-up / weight-decay check, eight runs: no gain over the default) and §19 (report consistency points: SVM score variants, wording of the OOD-use statement, throughput versus latency, H1 wording). Updated §0, §8, §9 and §14 with pointers and corrections.
+- 26 November: added the missing-amount limitation (§1) and §20 (review points: H2 evidence base, data-efficiency caveat, meaning of "unseen", cascade wording, AI-use statement, grammar).
