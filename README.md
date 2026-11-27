@@ -551,14 +551,14 @@ Each calibration, probe and saliency script in `src/eval/` carries a usage line 
 |---|---|---|
 | 1. Extra seeds, DistilBERT | `%run train_transformer_seeds.py --model distilbert --seeds 1 2 3 4` | **Colab T4** (~20–25 min per seed) |
 | 2. Extra seeds, MiniLM | `%run train_transformer_seeds.py --model minilm --seeds 1 2 3` | **Colab T4** (~20–30 min per seed) |
-| 3. Probability files | included in `reports/robustness/probs/` (about 28 MB); only if you retrain, copy the new `<model>_seed<k>_{test,ood}.npy` there | local |
+| 3. Probability files | included: the extra seeds in `reports/robustness/probs/` (about 28 MB) and the reported runs of all eight models in `reports/calibration/probs/` (about 17 MB); only if you retrain, copy the new `<model>_seed<k>_{test,ood}.npy` / regenerate with `calibration_all_models.py` | local |
 | 4. Seed stability, selective prediction, temperature scaling, cascade (reported run) | `.\run_robustness.ps1` | local CPU |
 | 5. Same analyses for every extra seed + summary | `.\run_seed_sweep.ps1` | local CPU |
 | 6. Multi-run figures for the report | `uv run python src/eval/make_report_figures.py` | local |
 
 Use `%run` (not `!python`) in Colab so that the final zip download works. On Windows run
 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` first. The analyses read the cached class
-probabilities of `calibration_all_models.py`; outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the
+probabilities of `calibration_all_models.py` (included in `reports/calibration/probs/`, so no models are needed); outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the
 Logistic Regression result (seed 42 must reproduce 0.8811; it does).
 
 **Merchant-cluster audit (optional, uses the cached probabilities)**
