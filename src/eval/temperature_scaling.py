@@ -40,7 +40,16 @@ from scipy.optimize import minimize_scalar  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.robust_common import (  # noqa: E402
-    DISPLAY, OUT_DIR, add_common_args, apply_common_args, apply_temperature, cluster_halves, ece, load_probs, load_split, nll)
+    DISPLAY,
+    add_common_args,
+    apply_common_args,
+    apply_temperature,
+    cluster_halves,
+    ece,
+    load_probs,
+    load_split,
+    nll,
+)
 
 
 def fit_temperature(p, y) -> float:

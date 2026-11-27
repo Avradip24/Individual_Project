@@ -43,7 +43,13 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.robust_common import (  # noqa: E402
-    OUT_DIR, add_common_args, apply_common_args, cluster_halves, load_probs, load_split, macro_f1)
+    add_common_args,
+    apply_common_args,
+    cluster_halves,
+    load_probs,
+    load_split,
+    macro_f1,
+)
 
 QUANTILES = np.linspace(0.0, 1.0, 41)  # candidate fallback rates 0%, 2.5%, ... 100%
 

@@ -42,7 +42,16 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.robust_common import (  # noqa: E402
-    COLORS, DISPLAY, OUT_DIR, add_common_args, apply_common_args, cluster_index, load_probs, load_split, log_margin, macro_f1)
+    COLORS,
+    DISPLAY,
+    add_common_args,
+    apply_common_args,
+    cluster_index,
+    load_probs,
+    load_split,
+    log_margin,
+    macro_f1,
+)
 
 COVERAGES = [1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.5]
 RISK_TARGETS = [0.05, 0.02, 0.01]

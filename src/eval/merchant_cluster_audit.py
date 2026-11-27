@@ -36,7 +36,6 @@ training key), audit_f1.csv, audit_summary.txt. The 40 largest flagged pairs (by
 """
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -179,7 +178,7 @@ def main():
     lr = runs["logistic_regression"].argmax(1)
     cl_arr = np.asarray(clusters)
     uniq = pd.unique(cl_arr[far])
-    idx_by = {c: np.flatnonzero((cl_arr == c)) for c in uniq}
+    idx_by = {c: np.flatnonzero(cl_arr == c) for c in uniq}
     boot = {n: [] for n in runs if n.startswith("distilbert")}
     preds = {n: runs[n].argmax(1) for n in boot}
     for _ in range(args.n_boot):

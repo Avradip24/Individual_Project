@@ -1,7 +1,7 @@
 [project]
 name = "individual-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "Classical vs. transformer NLP for personal-finance transaction categorization"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -37,6 +37,14 @@ line-length = 110
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP"]  # Errors, Flakes, Isort, Naming, PyUpgrade
 ignore = ["N803", "N806"]  # X, K, W: conventional matrix names in ML code
+
+[tool.ruff.lint.per-file-ignores]
+"src/eval/hybrid_cascade.py" = ["E501"]
+"src/eval/make_report_figures.py" = ["E501"]
+"src/eval/merchant_audit_review.py" = ["E501"]
+"src/eval/merchant_cluster_audit.py" = ["E501"]
+"src/eval/seed_stability.py" = ["E501"]
+"src/eval/selective_prediction.py" = ["E501"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
