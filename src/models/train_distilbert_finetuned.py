@@ -8,13 +8,11 @@ it as a fixed feature extractor. This directly tests whether adapting the
 model to this task's specific noisy short-text format succeeds where relying
 on unchanged generic pretrained embeddings did not.
 
-This version is configured for the FULL run on Colab GPU, reading/writing
-from Google Drive (see DATA_DIR / MODEL_OUT_DIR below) so the trained model
-survives even if the Colab session disconnects.
+This version is configured for the FULL run on Colab GPU.
 
 Requires (in Colab): !pip install transformers accelerate -q
 
-Run on a Colab GPU (see above), not locally.
+Run on a Colab GPU, not locally.
 """
 
 import random

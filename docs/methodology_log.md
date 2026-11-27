@@ -962,6 +962,10 @@ One table for the report, drawing together the training costs (§5.1, §6, §7, 
 
 **Tracked since 27 November:** the seed probability files in `reports/robustness/probs/` (38 `.npy` files, about 28 MB: class probabilities and logits of the extra DistilBERT and MiniLM seeds, and the Logistic Regression seeds), so that `run_seed_sweep.ps1` and the analyses of §15-§16 can be re-run from a clone without repeating the Colab runs. The `.gitignore` rule that excluded them was removed. The sensitivity-check probabilities (§18) were already tracked.
 
+**Exact Colab commands** for every GPU run (DistilBERT, MiniLM, XGBoost, learning curves) are in the README, "Colab runs"; the seed runs and the configuration check are in its robustness section. They were rebuilt from the scripts' arguments and docstrings.
+
+
+
 **Where each step ran:**
 - **Laptop (CPU):** data build and split, the classical models (v1 and v2, except XGBoost's tuning), the frozen-embedding encoding and classifier (about 16 min), calibration, error analysis, inference cost, the results table and the demo.
 - **Google Colab (T4 GPU):** fine-tuning of DistilBERT (3 and 6 epochs) and of multilingual MiniLM, the XGBoost search and final fit, and the transformer learning-curve runs (`learning_curve_transformer.py`, §12). The Colab scripts read and write Google Drive paths set at the top of each file.
@@ -1043,6 +1047,8 @@ One table for the report, drawing together the training costs (§5.1, §6, §7, 
 | 3 | 0.902 | 0.902 | 5.0 | 94 | 6.2 |
 | 4 | 0.921 | 0.913 | 7.1 | 69 | 7.5 |
 | Mean | 0.924 | 0.915 | 8.8 | 68 (pooled) | 8.5 |
+
+**Alternative threshold rule (`reports/robustness/maxf1/`, not quoted in the report).** The folders `reported`, `seed1`-`seed4` hold the same cascade analysis with the threshold that maximizes macro F1 on the calibration half instead of the smallest share within one point of DistilBERT. Reported run (summary file, mean over 20 splits): cascade F1 0.948 against DistilBERT alone 0.947 and Logistic Regression alone 0.897, with 30.8% of transactions sent to DistilBERT; random routing at the same share gives 0.912, the oracle 0.956, and 12.9% of Logistic Regression's errors bypass DistilBERT. So a larger share sent to DistilBERT gives back all of the gap in that run, at about twice the share of the conservative rule (15.7%). The rule was identified from the output and from the script's fallback branch, not from a recorded command, and the per-seed numbers were not re-checked here.
 
 Logistic Regression alone reaches 0.897 on these halves. Sending the same share at random would give 0.899, so LR's confidence does point to the transactions where DistilBERT helps. Gap recovered = (cascade - LR) / (DistilBERT - LR). Expected cost per item = 3.05 ms + share x 62.1 ms (median latencies of §11, batch size 1). Limits: 38-78% of the LR errors are confident enough to bypass DistilBERT and cannot be corrected, and when DistilBERT is only slightly better (seed 3, +0.5 points) there is little to recover. A curve over all thresholds on all OOD rows (Fig. 18 in the report) is descriptive: its peak is read from the same rows it is measured on and is not a tuned result; Table 18 (threshold chosen on one half, scored on the other) is the result to quote.
 

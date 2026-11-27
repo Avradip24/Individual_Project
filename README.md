@@ -480,8 +480,9 @@ Individual_Project/
 ├── docs/            methodology_log.md, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...);
 │                    robustness/audit/ holds the audit tables and the reviewed labels;
-│                    robustness/maxf1/ holds an alternative cascade threshold rule (maximum F1),
-│                    not used for the results quoted here
+│                    robustness/maxf1/ holds the cascade with the threshold that maximizes macro F1
+│                    on the calibration half (about 31% sent to DistilBERT in the reported run),
+│                    an alternative rule not used for the results quoted here
 ├── run_robustness.ps1 · run_seed_sweep.ps1   (Windows PowerShell drivers for the robustness analyses)
 ├── Dockerfile · docker-compose.yml · requirements-demo.txt
 ├── pyproject.toml · uv.lock
@@ -524,9 +525,25 @@ Seeds: the split and the reported training runs use seed 42 (the reported transf
 `distilbert-base-uncased` and `paraphrase-multilingual-MiniLM-L12-v2` from Hugging Face. Step 7 regenerates the
 results table shown above in `reports/results/`, so you can compare your numbers with it.
 
-The Colab scripts read and write Google Drive paths; adjust `DATA_DIR` and `MODEL_OUT_DIR` at the top and copy the
-model folders into `models/` (e.g. `models/distilbert_finetuned/final`). Each calibration, probe and saliency script
-in `src/eval/` carries a usage line in its docstring (log §10).
+**Colab runs (GPU runtime).** In a Colab notebook, upload the four files
+`data/processed/{train,val,test_in_distribution,test_ood}.csv` into a folder `data/processed/`, upload the script you want
+to run next to it (for XGBoost, upload the whole `src/` folder), run `!pip install -q transformers accelerate`
+(plus `xgboost rapidfuzz` if missing), then:
+
+| Run | Cell command | Download, then place in |
+|---|---|---|
+| DistilBERT (reported run) | `%run train_distilbert_finetuned.py` | `distilbert_finetuned.zip` (downloads itself) → unzip into `models/distilbert_finetuned/final/` |
+| Fine-tuned MiniLM | `%run train_minilm_finetuned.py` | `minilm_finetuned.zip` (downloads itself) → unzip into `models/minilm_finetuned/final/` |
+| XGBoost (tuned) | `!python src/models/train_classical_v2.py --models gradient_boosting --device cuda` | zip `models/classical_v2/gradient_boosting.joblib` and `reports/classical_v2/*.csv`, download, copy into the same local folders |
+| Learning curve, DistilBERT | `!python learning_curve_transformer.py --data-dir data/processed --out-dir results --fractions 0.05,0.1,0.25,0.5` | `results/learning_curves_distilbert_finetuned.csv` and `results/per_category_distilbert_finetuned.csv` → `reports/learning_curves/` |
+| Learning curve, MiniLM | `!python learning_curve_transformer.py --model-name sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 --tag minilm_finetuned --fractions 0.05,0.1,0.25,0.5 --data-dir data/processed --out-dir results` | the two `*_minilm_finetuned.csv` files → `reports/learning_curves/` |
+
+The two fine-tuning scripts take no arguments (recipe and seed 42 are constants at the top). The default fractions of the
+learning-curve script are 0.1, 0.25 and 0.5, so `--fractions` adds the 5% point; the 100% points come from the original runs.
+Then run `uv run python src/eval/learning_curves.py --plot-only` locally. The seed runs and the configuration check use the
+commands of section 4 below.
+
+Each calibration, probe and saliency script in `src/eval/` carries a usage line in its docstring (log §10).
 
 **4. Robustness analyses (repeated seeds, selective prediction, temperature scaling, cascade)**
 
