@@ -462,7 +462,8 @@ Individual_Project/
 │   ├── data/        build_interim_dataset.py, split_dataset.py, inspect_merchant_clusters.py
 │   ├── models/      classical_features.py, train_classical_v2.py, train_embedding_baseline.py,
 │   │                train_distilbert_finetuned.py, train_minilm_finetuned.py, train_transformer_seeds.py (Colab), train_transformer_sensitivity.py (Colab),
-│   │                predict_distilbert.py,
+│   │                predict_distilbert.py, classical_v2_ablation.py (feature ablation),
+│   │                classical_v2_lr_check.py (Logistic Regression tuning vs. features),
 │   │                (legacy v1: train_classical_baselines.py, train_logreg_baseline.py)
 │   ├── eval/        results_table.py, calibration_all_models.py, confusion_matrices_all_models.py,
 │   │                error_analysis_examples.py, ood_cluster_bootstrap.py, probe_cluster.py,
@@ -471,12 +472,16 @@ Individual_Project/
 │   │                learning_curve_transformer.py (Colab), german_probe.py,
 │   │                robust_common.py, seed_stability.py, selective_prediction.py, temperature_scaling.py,
 │   │                hybrid_cascade.py, seed_sweep_summary.py, make_report_figures.py, lr_seed_check.py (optional),
-│   │                merchant_cluster_audit.py, merchant_audit_review.py
+│   │                merchant_cluster_audit.py, merchant_audit_review.py,
+│   │                calibration_analysis.py, confusion_matrix_analysis.py (earlier 3–4-model versions,
+│   │                superseded by the *_all_models.py scripts)
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
 ├── docs/            methodology_log.md, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...);
-│                    robustness/audit/ holds the audit tables and the reviewed labels
+│                    robustness/audit/ holds the audit tables and the reviewed labels;
+│                    robustness/maxf1/ holds an alternative cascade threshold rule (maximum F1),
+│                    not used for the results quoted here
 ├── run_robustness.ps1 · run_seed_sweep.ps1   (Windows PowerShell drivers for the robustness analyses)
 ├── Dockerfile · docker-compose.yml · requirements-demo.txt
 ├── pyproject.toml · uv.lock
@@ -529,7 +534,7 @@ in `src/eval/` carries a usage line in its docstring (log §10).
 |---|---|---|
 | 1. Extra seeds, DistilBERT | `%run train_transformer_seeds.py --model distilbert --seeds 1 2 3 4` | **Colab T4** (~20–25 min per seed) |
 | 2. Extra seeds, MiniLM | `%run train_transformer_seeds.py --model minilm --seeds 1 2 3` | **Colab T4** (~20–30 min per seed) |
-| 3. Unpack the probability files | copy `<model>_seed<k>_{test,ood}.npy` to `reports/robustness/probs/` | local |
+| 3. Probability files | included in `reports/robustness/probs/` (about 28 MB); only if you retrain, copy the new `<model>_seed<k>_{test,ood}.npy` there | local |
 | 4. Seed stability, selective prediction, temperature scaling, cascade (reported run) | `.\run_robustness.ps1` | local CPU |
 | 5. Same analyses for every extra seed + summary | `.\run_seed_sweep.ps1` | local CPU |
 | 6. Multi-run figures for the report | `uv run python src/eval/make_report_figures.py` | local |
