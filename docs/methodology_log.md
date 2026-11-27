@@ -180,7 +180,7 @@ DistilBERT, so multilingual pretraining did not help on these strings.
 
 **Why two sources, not one:** single-source training risks the model learning that source's specific formatting conventions rather than generalizable category signal. Combining two independently-constructed sources with different formatting styles (see confirmed cases: DoDataThings uses real bank-statement style like `[debit] MERCHANT...`; Mitulshah spans five countries) is a deliberate robustness choice.
 
-**Why subsample Mitulshah:** it is ~66x larger than US Bank v2 per category. Merging without subsampling would let one source's formatting style dominate training, defeating the purpose of combining two sources. Capped at 4,000/category to match US Bank v2 exactly — a balanced 50/50 blend.
+**Why subsample Mitulshah:** it is ~66x larger than US Bank v2 per category. Merging without subsampling would let one source's formatting style dominate training, defeating the purpose of combining two sources. Capped at 4,000 per raw category to match US Bank v2. The sources are therefore not blended 50/50 overall (68,000 vs 28,000 rows, 70.8% / 29.2%), because the two sources have different numbers of raw categories.
 
 **Dropped categories:** Government & Legal, Financial Services, Charity & Donations (Mitulshah) — ~1.35M rows dropped. These have no home in the project's taxonomy; forcing them into "Other" would have made that category ~30% of the dataset, violating the design principle that "Other" stays a small catch-all.
 
@@ -1181,3 +1181,4 @@ Points raised in a final review and how they were handled (the report text was c
 - 25 November: added §17 (audit of the OOD split: at least 22.2% of the OOD rows are brands also seen in training; all models lose 1.3-4.0 points without them; ranking and DistilBERT's lead unchanged; stress subset of 333 clusters).
 - 25 November: added §18 (DistilBERT learning-rate / warm-up / weight-decay check, eight runs: no gain over the default) and §19 (report consistency points: SVM score variants, wording of the OOD-use statement, throughput versus latency, H1 wording). Updated §0, §8, §9 and §14 with pointers and corrections.
 - 26 November: added the missing-amount limitation (§1) and §20 (review points: H2 evidence base, data-efficiency caveat, meaning of "unseen", cascade wording, AI-use statement, grammar).
+- 27 Nov: report Section III-A and Figure 1 now state that each source is sampled by raw category before remapping (not blended 50/50 overall); README `learning_curves.py` row marked as needing `models/`.

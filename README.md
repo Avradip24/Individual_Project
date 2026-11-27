@@ -509,7 +509,8 @@ uv sync
 
 **2. Data** — raw data is not redistributed; both sources are public (MIT) and are downloaded from the Hugging Face pages
 linked under [Dataset](#dataset). Create `data/raw/` and save the two files there:
-- US bank data: on the dataset page open *Files and versions*, download the data file (CSV) and save it as
+- US bank data: on the dataset page open *Files and versions* and download `transactions-synthetic.csv` (3.46 MB; the
+  other two files are `README.md` and `.gitattributes`). Save it as
   `data/raw/us_bank_transactions.csv` (two columns: description with a `[debit]`/`[credit]` tag, and category).
 - Mitul Shah data: the whole dataset is one file, `default/train/0000.parquet` (about 71 MB, 4.5 million rows, columns
   `transaction_description`, `category`, `country`, `currency`). Download it and save it as
@@ -607,7 +608,7 @@ only the data splits and the tracked cached probabilities.
 | `transformer_saliency.py` | `error_analysis/`: occlusion saliency of the two fine-tuned transformers (*needs `models/`*) |
 | `german_probe.py` | `german_probe/`: the informal German probe and its gibberish control (*needs `models/`*) |
 | `inference_cost_analysis.py` | `inference_cost/`: latency, size, memory (*needs `models/`*) |
-| `learning_curves.py` (+ `learning_curve_transformer.py` on Colab) | `learning_curves/`: learning-curve tables and plot (the classical part reads the tuned settings from the saved models in `models/classical_v2/`) |
+| `learning_curves.py` (+ `learning_curve_transformer.py` on Colab) | `learning_curves/`: learning-curve tables and plot; the classical part *needs `models/`* (it reads the tuned settings from the saved models in `models/classical_v2/`) |
 | `seed_stability.py`, `selective_prediction.py`, `temperature_scaling.py`, `hybrid_cascade.py`, `seed_sweep_summary.py` | `robustness/`: seed stability, risk-coverage, temperature scaling, cascade, and the summary over all runs (`run_robustness.ps1`, `run_seed_sweep.ps1`) |
 | `make_report_figures.py` | `robustness/`: the multi-run figures (selective prediction, cascade frontier, temperature) |
 | `merchant_cluster_audit.py`, `merchant_audit_review.py` | `robustness/audit/`: audit tables, reviewed labels, scores with and without same-brand clusters |
