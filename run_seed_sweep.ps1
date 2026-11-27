@@ -67,7 +67,7 @@ try {
     if (-not (Test-Path "robustness_send.zip")) { throw "robustness_send.zip was not created" }
     $mb = [math]::Round((Get-Item "robustness_send.zip").Length / 1MB, 2)
     Write-Host ""
-    Write-Host "DONE. Send me robustness_send.zip ($mb MB) and seed_sweep_log.txt from the project root."
+    Write-Host "DONE."
 }
 catch {
     Write-Host ""

@@ -4,6 +4,8 @@
 Frankfurt University of Applied Sciences (FRA-UAS)
 Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project period: 01.07.2026 – 02.12.2026
 
+**Final project report:** [docs/SmartSpend_Project_Report.pdf](docs/SmartSpend_Project_Report.pdf)
+
 ---
 
 ## Table of Contents
@@ -443,7 +445,7 @@ a pre-authorized withdrawal to Airbnb as Travel); the Zelle and Family Dollar bu
 <p align="center"><img src="docs/figures/fig11_demo.png" width="460" alt="Demo screenshots"></p>
 
 ```bash
-uv run uvicorn src.demo.api:app --port 8000      # needs models/ in place
+uv run uvicorn src.demo.api:app --port 8000      # needs models/ in place (see "Trained model weights" under How to Run)
 docker compose up --build                        # ~2 GB image, models mounted read-only
 ```
 
@@ -477,7 +479,7 @@ Individual_Project/
 │   │                superseded by the *_all_models.py scripts)
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
-├── docs/            methodology_log.md, labeling_guideline.md, figures/
+├── docs/            SmartSpend_Project_Report.pdf, methodology_log.md, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...);
 │                    robustness/audit/ holds the audit tables and the reviewed labels;
 │                    robustness/maxf1/ holds the cascade with the threshold that maximizes macro F1
@@ -505,9 +507,17 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/). Run from the repository root.
 uv sync
 ```
 
-**2. Data** — raw data is not redistributed. Download both sources into `data/raw/` as
-`us_bank_transactions.csv` and `mitulshah_transaction_categorization.parquet` (concatenate into one file if the
-download is several parquet files).
+**2. Data** — raw data is not redistributed; both sources are public (MIT) and are downloaded from the Hugging Face pages
+linked under [Dataset](#dataset). Create `data/raw/` and save the two files there:
+- US bank data: on the dataset page open *Files and versions*, download the data file (CSV) and save it as
+  `data/raw/us_bank_transactions.csv` (two columns: description with a `[debit]`/`[credit]` tag, and category).
+- Mitul Shah data: the whole dataset is one file, `default/train/0000.parquet` (about 71 MB, 4.5 million rows, columns
+  `transaction_description`, `category`, `country`, `currency`). Download it and save it as
+  `data/raw/mitulshah_transaction_categorization.parquet`. No concatenation is needed.
+
+**Trained model weights.** The trained model weights are not included in this repository due to their size (DistilBERT
+268 MB, fine-tuned MiniLM 471 MB, Random Forest 515 MB). To reproduce the experiments, follow the training instructions
+in steps 3–6. The trained model files required to run the demonstrator are not publicly hosted.
 
 **3. Reproduce the results**
 
@@ -580,6 +590,33 @@ Outputs are in `reports/robustness/audit/` (`audit_clusters.csv`, `audit_f1.csv`
 
 Needs `data/processed/{train,val,test_in_distribution,test_ood}.csv`. Unzip the downloaded results into
 `reports/robustness/sensitivity/`.
+
+**Evaluation scripts and their outputs.** All are run from the repository root with `uv run python src/eval/<script>.py`
+(each docstring has the exact usage line). Rows marked *needs `models/`* load trained models (not in the repository, see "Trained model weights"); the others read
+only the data splits and the tracked cached probabilities.
+
+| Script | Output (folder under `reports/` unless noted) |
+|---|---|
+| `results_table.py` | `results/`: summary, per-category and in-distribution/OOD tables (`results_tables.md`) |
+| `calibration_all_models.py` | `calibration/`: ECE tables, reliability diagrams; writes the cached probabilities in `calibration/probs/` (*needs `models/`*) |
+| `confusion_matrices_all_models.py` | `confusion_matrices/all_models/`: count tables, plots, per-class recall, most confused pairs |
+| `ood_cluster_bootstrap.py` | `error_analysis/`: merchant-clustered bootstrap intervals and the removal of the largest clusters |
+| `error_analysis_examples.py`, `income_to_utilities.py` | `error_analysis/`: example errors (Income → Other, Shopping → Transportation) and Income → Utilities |
+| `feature_importance.py`, `feature_importance_nb_rf.py` | `feature_importance/`: top features and feature-group shares of the classical models (*needs `models/`*) |
+| `wrapper_ablation.py`, `wrapper_ablation_transformers.py` | `feature_importance/`: effect of removing the wrapper phrase (classical models, transformers) (*needs `models/`*) |
+| `transformer_saliency.py` | `error_analysis/`: occlusion saliency of the two fine-tuned transformers (*needs `models/`*) |
+| `german_probe.py` | `german_probe/`: the informal German probe and its gibberish control (*needs `models/`*) |
+| `inference_cost_analysis.py` | `inference_cost/`: latency, size, memory (*needs `models/`*) |
+| `learning_curves.py` (+ `learning_curve_transformer.py` on Colab) | `learning_curves/`: learning-curve tables and plot (the classical part reads the tuned settings from the saved models in `models/classical_v2/`) |
+| `seed_stability.py`, `selective_prediction.py`, `temperature_scaling.py`, `hybrid_cascade.py`, `seed_sweep_summary.py` | `robustness/`: seed stability, risk-coverage, temperature scaling, cascade, and the summary over all runs (`run_robustness.ps1`, `run_seed_sweep.ps1`) |
+| `make_report_figures.py` | `robustness/`: the multi-run figures (selective prediction, cascade frontier, temperature) |
+| `merchant_cluster_audit.py`, `merchant_audit_review.py` | `robustness/audit/`: audit tables, reviewed labels, scores with and without same-brand clusters |
+| `lr_seed_check.py` | `robustness/`: Logistic Regression tuning-subset seed check |
+
+The classical training scripts also write their own tables: `train_classical_v2.py` writes `classical_v2/` (results, tuning
+log, per-category scores), `classical_v2_ablation.py` the feature ablation and `classical_v2_lr_check.py` the Logistic
+Regression tuning-versus-features table. The figures in `docs/figures/` are drawn from the numbers in
+`docs/methodology_log.md`.
 
 **5. Demo, tests, linting**
 
@@ -667,4 +704,4 @@ log §10.5). The author is responsible for the content of the repository and of 
 - Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
 - Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI.
 
-The full reference list, with links, is in the report (24 references). Licence: see `LICENSE`.
+The full reference list, with links, is in the [final report](docs/SmartSpend_Project_Report.pdf) (24 references). Licence: see `LICENSE`.
