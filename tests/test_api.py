@@ -1,5 +1,6 @@
 """Tests for the demo API. Unit tests use a stub predictor (no model files needed);
-the integration test runs the real models and is skipped when `models/` is not present."""
+the two integration tests run the real models (DistilBERT and Logistic Regression)
+and are skipped when `models/` is not present."""
 # pylint: disable=import-error,missing-function-docstring,redefined-outer-name
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-# SmartSpend demonstrator. Model files are NOT baked in: mount them at /models
+# Demonstrator. Model files are NOT baked in: mount them at /models
 # (see docker-compose.yml). requirements-demo.txt pins the versions the models were
 # trained with (scikit-learn must match the pickled models).
 FROM python:3.12-slim

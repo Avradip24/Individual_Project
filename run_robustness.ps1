@@ -1,9 +1,8 @@
 <#
-SmartSpend - robustness experiments, one command (put this file in the project root).
-
 What it does:
-  1. unzips the Colab downloads (distilbert_seed*_results.zip, minilm_seed*_results.zip,
-     or the *_all_seeds.zip files) from your Downloads folder into reports\robustness\probs
+  1. unzips new Colab seed downloads (distilbert_seed*_results.zip, minilm_seed*_results.zip,
+     or the *_all_seeds.zip files) from your Downloads folder into reports\robustness\probs;
+     without such zips it uses the seed files already in that folder (they are in the repository)
   2. runs seed_stability, selective_prediction, temperature_scaling, hybrid_cascade
   3. writes a full log (robustness_log.txt) and bundles all CSVs/PNGs into robustness_results.zip
 
@@ -43,7 +42,7 @@ try {
                      "reports\calibration\probs\distilbert_finetuned_ood.npy",
                      "src\eval\seed_stability.py", "src\eval\selective_prediction.py",
                      "src\eval\temperature_scaling.py", "src\eval\hybrid_cascade.py")) {
-        if (-not (Test-Path $f)) { throw "Missing file: $f (run from the project root and copy the new scripts first)" }
+        if (-not (Test-Path $f)) { throw "Missing file: $f (run this script from the project root)" }
     }
 
     # ---- 1. unzip the Colab downloads ----

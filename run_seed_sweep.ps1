@@ -1,12 +1,13 @@
 <#
-SmartSpend - re-run the confidence analyses for EVERY extra DistilBERT seed
-(put this file in the project root, next to run_robustness.ps1).
+Re-run the confidence analyses for EVERY extra DistilBERT seed
+
 
 For each seed found in reports\robustness\probs it runs
 selective_prediction, temperature_scaling and hybrid_cascade with that seed's
 DistilBERT probabilities (outputs in reports\robustness\seed_runs\seed<N>), then
 prints one summary table (reported run + seeds, mean/SD/min/max) and redraws the
-seed-stability figure. Finally it collects everything in robustness_send.zip.
+seed-stability figure. Finally it copies the results into robustness_send\ and
+robustness_send.zip (a convenience bundle; both are git-ignored).
 
 Usage (from the project root):
   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
@@ -33,10 +34,10 @@ try {
     foreach ($f in @("src\eval\seed_sweep_summary.py", "src\eval\robust_common.py",
                      "src\eval\selective_prediction.py", "src\eval\temperature_scaling.py",
                      "src\eval\hybrid_cascade.py", "src\eval\seed_stability.py")) {
-        if (-not (Test-Path $f)) { throw "Missing file: $f (copy the updated scripts first)" }
+        if (-not (Test-Path $f)) { throw "Missing file: $f (run this script from the project root)" }
     }
     if (-not (Select-String -Path "src\eval\robust_common.py" -Pattern "add_common_args" -Quiet)) {
-        throw "src\eval\robust_common.py is the OLD version. Copy the updated scripts from robustness_update.zip first."
+        throw "src\eval\robust_common.py is an old version (add_common_args is missing). Use the version from the repository."
     }
 
     $seeds = Get-ChildItem "reports\robustness\probs" -Filter "distilbert_seed*_ood.npy" |
@@ -65,7 +66,6 @@ try {
     if (Test-Path "robustness_send.zip") { Remove-Item "robustness_send.zip" -Force }
     Compress-Archive -Path "$stage\*" -DestinationPath "robustness_send.zip" -Force
     if (-not (Test-Path "robustness_send.zip")) { throw "robustness_send.zip was not created" }
-    $mb = [math]::Round((Get-Item "robustness_send.zip").Length / 1MB, 2)
     Write-Host ""
     Write-Host "DONE."
 }
