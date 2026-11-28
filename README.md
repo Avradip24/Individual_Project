@@ -520,6 +520,9 @@ linked under [Dataset](#dataset). Create `data/raw/` and save the two files ther
 268 MB, fine-tuned MiniLM 471 MB, Random Forest 515 MB). To reproduce the experiments, follow the training instructions
 in steps 3–6. The trained model files required to run the demonstrator are not publicly hosted.
 
+The ZIP archive of the complete project folder additionally contains the `data/` and `models/` folders, so every script can be run
+directly from it. The GitHub repository does not include them.
+
 **3. Reproduce the results**
 
 | Step | Command | Where |

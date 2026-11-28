@@ -1,19 +1,22 @@
 """
 SmartSpend — Confusion matrices + top confused category pairs.
 
+Early version for four models, kept for reference; the final analysis of all
+eight models is src/eval/confusion_matrices_all_models.py.
+
 Evaluated on the OOD test set (where the interesting failures are) for:
-  - Linear SVM (your best classical model)
+  - Linear SVM (best classical model of the first, untuned version)
   - Frozen multilingual embedding + LogReg
   - Fine-tuned DistilBERT
   - Fine-tuned MiniLM
 
 For each model: saves a normalized confusion-matrix heatmap (PNG) and a
-table of the top confused category pairs (highest off-diagonal values) —
-this table is your starting point for the error-analysis chapter's
-"confusable category pairs" discussion.
+table of the top confused category pairs (highest off-diagonal values),
+the starting point for the confusable-pairs discussion in the error analysis.
 
 Requires: uv add matplotlib seaborn
 """
+
 
 from pathlib import Path
 

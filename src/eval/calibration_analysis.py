@@ -14,12 +14,12 @@ Compares:
   - Frozen multilingual embedding + LogReg -- has predict_proba natively
   - Fine-tuned DistilBERT -- softmax over logits gives per-class probability
 
-NOT included: Linear SVM (your best classical model) -- LinearSVC has no
-native probability output. This is a real, worth-stating limitation: your
-strongest classical model can't be calibration-tested without wrapping it
-in CalibratedClassifierCV (which would require retraining, a small
-follow-up if calibration comparison for the classical winner specifically
-turns out to matter for the report).
+Not included here: Linear SVM. LinearSVC has no native probability output.
+This is an early exploratory script (first-version models in models/); the
+final calibration analysis of all eight models, including the Linear SVM with
+a sigmoid calibrator fitted on the validation split, is src/eval/calibration_all_models.py,
+which also caches the probabilities used
+by the robustness scripts.
 """
 
 from pathlib import Path

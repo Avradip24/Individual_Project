@@ -86,12 +86,11 @@ try {
     Compress-Archive -Path (($files + $seedCsvs) | ForEach-Object { $_.FullName }) `
                      -DestinationPath "robustness_results.zip" -Force
     Write-Host ""
-    Write-Host "DONE. Send me: robustness_results.zip and robustness_log.txt (both in the project root)."
+    Write-Host "DONE."
 }
 catch {
     Write-Host ""
     Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Send me robustness_log.txt so I can see the full message."
 }
 finally {
     Stop-Transcript | Out-Null

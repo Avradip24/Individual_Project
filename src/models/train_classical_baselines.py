@@ -1,16 +1,17 @@
 """
 SmartSpend — classical ML baselines under a consistent protocol.
-
+ 
 Trains Logistic Regression, Multinomial Naive Bayes, and Linear SVM on the
 SAME TF-IDF feature space (fit once, shared across all three), so any
 performance difference you see reflects the algorithm, not different
 features. This directly matches the expose's requirement for "a consistent
 feature engineering and hyperparameter tuning protocol across all classical
 models."
-
-Note: hyperparameters here are reasonable defaults, not yet tuned. A
-validation-set hyperparameter search comes later, once all three algorithms
-have a working baseline — no point tuning a model you might not keep.
+ 
+Legacy v1 baseline: hyperparameters here are reasonable defaults, not tuned,
+and the features are word-level TF-IDF only. It is kept for reference. The
+reported results use train_classical_v2.py (tuned, word + character + hand-made
+features, one search protocol for all five classical models).
 """
 
 from pathlib import Path

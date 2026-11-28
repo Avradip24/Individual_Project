@@ -72,7 +72,6 @@ try {
 catch {
     Write-Host ""
     Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Send me seed_sweep_log.txt so I can see the full message."
 }
 finally {
     Stop-Transcript | Out-Null
