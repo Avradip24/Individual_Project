@@ -1,5 +1,5 @@
 """
-SmartSpend -- Row-normalised confusion-matrix heatmaps for ALL EIGHT models (OOD test set).
+Row-normalised confusion-matrix heatmaps for ALL EIGHT models (OOD test set).
 
 Reads the cached OOD probabilities (reports/calibration/probs/, written by
 calibration_all_models.py), so it needs no model loading and runs in seconds.

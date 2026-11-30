@@ -1,5 +1,5 @@
 """
-SmartSpend -- the consolidated results table: accuracy, macro precision / recall / F1,
+The consolidated results table: accuracy, macro precision / recall / F1,
 weighted F1 and per-category precision / recall / F1 for ALL EIGHT models on BOTH test
 sets (in-distribution and OOD), computed from the cached predictions.
 

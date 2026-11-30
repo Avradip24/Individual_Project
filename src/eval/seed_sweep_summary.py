@@ -1,5 +1,5 @@
 """
-SmartSpend -- are the confidence results (selective prediction, temperature
+Are the confidence results (selective prediction, temperature
 scaling, hybrid cascade) specific to the one reported DistilBERT run?
 
 Collects the key numbers from the outputs of
@@ -42,7 +42,8 @@ def collect(folder: Path) -> dict:
     t = pd.read_csv(folder / "temperature_scaling_summary.csv")
     for m, tag in ((BERT, "bert"), (LR, "lr")):
         raw = t[(t.model == m) & (t.condition == "raw")].iloc[0]
-        ood = t[(t.model == m) & (t.condition == "T fitted on OOD clusters")].iloc[0]
+        ood = t[(t.model == m) & (t.condition ==
+                                  "T fitted on OOD clusters")].iloc[0]
         row[f"{tag}_ece_raw"], row[f"{tag}_ece_T_ood"] = raw["ece_mean"], ood["ece_mean"]
         row[f"{tag}_nll_raw"], row[f"{tag}_nll_T_ood"] = raw["nll_mean"], ood["nll_mean"]
         row[f"{tag}_T_ood"] = ood["T_mean"]
@@ -64,7 +65,8 @@ def main():
             rows[f"seed {n}"] = collect(d)
 
     df = pd.DataFrame(rows).T
-    stats = pd.DataFrame({"mean": df.mean(), "sd": df.std(ddof=1), "min": df.min(), "max": df.max()}).T
+    stats = pd.DataFrame({"mean": df.mean(), "sd": df.std(
+        ddof=1), "min": df.min(), "max": df.max()}).T
     out = pd.concat([df, stats]).round(4)
     out.to_csv(OUT_DIR / "seed_sweep_summary.csv")
 
@@ -74,7 +76,8 @@ def main():
         "Selective prediction (error rate %, area under risk-coverage curve, coverage at 5% risk)":
             [c for c in out.columns if "err_cov" in c or "aurc" in c or "cov_at" in c],
         "Temperature scaling (T fitted on held-out OOD clusters; mean over splits)":
-            [c for c in out.columns if "ece" in c or "nll" in c or c.endswith("_T_ood")],
+            [c for c in out.columns if "ece" in c or "nll" in c or c.endswith(
+                "_T_ood")],
         "Hybrid cascade (evaluation halves, mean over splits)":
             [c for c in out.columns if c.startswith("hyb_")],
     }

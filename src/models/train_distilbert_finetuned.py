@@ -1,5 +1,5 @@
 """
-SmartSpend — Transformer approach 2: fine-tuned DistilBERT.
+Transformer approach 2: fine-tuned DistilBERT.
 
 Unlike the frozen multilingual embedding approach (train_embedding_baseline.py),
 this actually updates the transformer's own internal weights via

@@ -1,5 +1,5 @@
 """
-SmartSpend -- Inference-cost analysis for all eight models (CPU).
+Inference-cost analysis for all eight models (CPU).
 
 For every model the FULL pipeline is timed, from raw transaction text to a
 predicted label (featurisation / tokenisation / embedding included), because

@@ -1,5 +1,5 @@
 """
-SmartSpend -- selective prediction (risk-coverage) on the OOD test set.
+Selective prediction (risk-coverage) on the OOD test set.
 
 Question: if the system only answers when it is confident and sends the rest to
 the user, how low does the error rate get, and how much of the traffic is still
@@ -67,7 +67,8 @@ def main():
     global OUT_DIR
     ap = argparse.ArgumentParser()
     add_common_args(ap)
-    ap.add_argument("--models", nargs="+", default=["logistic_regression", "distilbert_finetuned"])
+    ap.add_argument("--models", nargs="+",
+                    default=["logistic_regression", "distilbert_finetuned"])
     ap.add_argument("--n-boot", type=int, default=300)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -104,7 +105,8 @@ def main():
                  "error_rate_full": round(float(risk_k[-1]), 4)}
             for t in RISK_TARGETS:
                 ok = np.where(risk_k <= t)[0]
-                s[f"coverage_at_risk_{int(t * 100)}pct"] = round((ok[-1] + 1) / N, 4) if len(ok) else 0.0
+                s[f"coverage_at_risk_{int(t * 100)}pct"] = round(
+                    (ok[-1] + 1) / N, 4) if len(ok) else 0.0
             summ.append(s)
 
     table, summary = pd.DataFrame(rows), pd.DataFrame(summ)
@@ -116,7 +118,8 @@ def main():
     cidx = cluster_index(clusters)
     boot = {(m, c): [] for m in info for c in BOOT_COVERAGES}
     for _ in range(args.n_boot):
-        rows_b = np.concatenate([cidx[i] for i in rng.integers(0, len(cidx), len(cidx))])
+        rows_b = np.concatenate(
+            [cidx[i] for i in rng.integers(0, len(cidx), len(cidx))])
         nb = len(rows_b)
         for m, d in info.items():
             order = ranking(d["msp"][rows_b], d["margin"][rows_b], "msp")
@@ -131,7 +134,8 @@ def main():
                          "ci_low": round(np.percentile(v, 2.5), 4),
                          "ci_high": round(np.percentile(v, 97.5), 4)})
         if {"logistic_regression", "distilbert_finetuned"} <= set(info):
-            diff = np.array(boot[("logistic_regression", c)]) - np.array(boot[("distilbert_finetuned", c)])
+            diff = np.array(boot[("logistic_regression", c)]) - \
+                np.array(boot[("distilbert_finetuned", c)])
             brow.append({"model": "LogReg minus DistilBERT (error rate)", "coverage": c,
                          "error_rate_mean": round(diff.mean(), 4),
                          "ci_low": round(np.percentile(diff, 2.5), 4),
@@ -156,14 +160,16 @@ def main():
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("error rate among answered (%)")
     axes[0].legend(frameon=False, fontsize=8, loc="upper left")
-    fig.suptitle("Risk-coverage on unseen merchants (OOD test set)", fontsize=11)
+    fig.suptitle(
+        "Risk-coverage on unseen merchants (OOD test set)", fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT_DIR / "selective_prediction.png", dpi=200)
     plt.close(fig)
 
     pd.set_option("display.width", 200)
     print("=== error rate (%) among answered rows, score = msp ===")
-    wide = table[table.score == "msp"].pivot(index="coverage", columns="model", values="error_rate") * 100
+    wide = table[table.score == "msp"].pivot(
+        index="coverage", columns="model", values="error_rate") * 100
     print(wide.sort_index(ascending=False).round(2).to_string())
     print("\n=== summary ===")
     print(summary.to_string(index=False))

@@ -1,5 +1,5 @@
 """
-SmartSpend -- Error analysis, part C: counterfactual test of the wrapper phrase.
+Error analysis, part C: counterfactual test of the wrapper phrase.
 
 Takes the OOD rows that contain `PREAUTHORIZED WITHDRAWAL` and re-scores the classical
 models on three versions of each string:

@@ -1,5 +1,5 @@
 """
-SmartSpend -- does the Logistic Regression result depend on the seed? (local, CPU)
+Does the Logistic Regression result depend on the seed? (local, CPU)
 
 LR with lbfgs is deterministic, so a different random_state alone changes
 nothing. What the seed DOES change in train_classical_v2.py is the stratified

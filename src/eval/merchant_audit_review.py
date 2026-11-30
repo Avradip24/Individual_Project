@@ -1,5 +1,5 @@
 """
-SmartSpend -- manual review step of the merchant-cluster audit (local, CPU).
+Manual review step of the merchant-cluster audit (local, CPU).
 
 merchant_cluster_audit.py flags OOD clusters whose first word also starts a training key. That rule
 catches real leaks (NETFLIX ~ NETFLIX ACH, CHEVRON ~ CHEVRON UK, LYFT TRIP ~ LYFT STORE) but also generic
@@ -8,7 +8,7 @@ clusters, whether the OOD merchant is the same brand as the closest training mer
 
 Step 1 (export):   uv run python src/eval/merchant_audit_review.py --export 200
     -> reports/robustness/audit/audit_review.csv  (largest flagged clusters first, empty column same_brand)
-Step 2 (you):      open it in Excel / VS Code, write  y  in same_brand when the OOD key and nearest_train_key
+Step 2      :      open it in Excel / VS Code, write  y  in same_brand when the OOD key and nearest_train_key
                    are the same merchant or brand (NETFLIX / NETFLIX ACH = y; HOME DEPOT / OFFICE DEPOT = n;
                    PREAUTHORIZED WITHDRAWAL / PREAUTHORIZED DEPOSIT = n). Leave unclear ones empty. Save as CSV.
 Step 3 (report):   uv run python src/eval/merchant_audit_review.py --labels reports/robustness/audit/audit_review.csv
@@ -49,13 +49,17 @@ def export(n):
 
 
 def report(path, n_boot, seed):
-    lab = pd.read_csv(path, dtype={"same_brand": str}).fillna({"same_brand": ""})
-    yes = set(lab.loc[lab.same_brand.str.strip().str.lower().isin(["y", "yes", "1", "true"]), "cluster"])
-    no = set(lab.loc[lab.same_brand.str.strip().str.lower().isin(["n", "no", "0", "false"]), "cluster"])
+    lab = pd.read_csv(path, dtype={"same_brand": str}).fillna(
+        {"same_brand": ""})
+    yes = set(lab.loc[lab.same_brand.str.strip().str.lower().isin(
+        ["y", "yes", "1", "true"]), "cluster"])
+    no = set(lab.loc[lab.same_brand.str.strip().str.lower().isin(
+        ["n", "no", "0", "false"]), "cluster"])
     _, y, _, clusters = load_split("ood")
     cl = np.asarray(clusters)
     leaked = np.isin(cl, list(yes))
-    flagged_rows = pd.read_csv(AUDIT / "audit_clusters.csv").query("flag_cluster").rows.sum()
+    flagged_rows = pd.read_csv(
+        AUDIT / "audit_clusters.csv").query("flag_cluster").rows.sum()
     lines = [f"Reviewed clusters: {len(lab)} ({len(yes)} same brand = y, {len(no)} different = n, "
              f"{len(lab) - len(yes) - len(no)} unclear/empty)",
              f"Confirmed seen-brand rows: {int(leaked.sum())} of {len(y)} ({100 * leaked.mean():.1f}% of OOD rows)",
@@ -65,10 +69,12 @@ def report(path, n_boot, seed):
     runs = {}
     for m in MODELS:
         if (PROB_DIR / f"{m}_ood.npy").exists():
-            runs[m if "finetuned" not in m else f"{m} (reported)"] = load_probs(m, "ood")
+            runs[m if "finetuned" not in m else f"{m} (reported)"] = load_probs(
+                m, "ood")
     for pf in sorted((OUT_DIR / "probs").glob("*_seed*_ood.npy")):
         if pf.name.startswith(("distilbert", "minilm")):
-            runs[pf.stem.replace("_ood", "").replace("_seed", " seed ")] = np.load(pf).astype(np.float64)
+            runs[pf.stem.replace("_ood", "").replace(
+                "_seed", " seed ")] = np.load(pf).astype(np.float64)
     allm, keep = np.ones(len(y), bool), ~leaked
 
     def f1(p, m):
@@ -88,7 +94,8 @@ def report(path, n_boot, seed):
     pairs = [n for n in runs if n.startswith(("distilbert", "minilm"))]
     boot = {n: [] for n in pairs}
     for _ in range(n_boot):
-        ids = np.concatenate([idx[c] for c in rng.choice(uniq, size=len(uniq), replace=True)])
+        ids = np.concatenate(
+            [idx[c] for c in rng.choice(uniq, size=len(uniq), replace=True)])
         base = macro_f1(y[ids], preds["logistic_regression"][ids])
         for n in pairs:
             boot[n].append(macro_f1(y[ids], preds[n][ids]) - base)
@@ -98,16 +105,20 @@ def report(path, n_boot, seed):
         pt = f1(runs[n], keep) - f1(runs["logistic_regression"], keep)
         full = f1(runs[n], allm) - f1(runs["logistic_regression"], allm)
         lo, hi = np.percentile(boot[n], [2.5, 97.5])
-        lines2.append(f"  {n:34s} {100 * pt:+.1f} pts (95% CI {100 * lo:+.1f} to {100 * hi:+.1f})   [all OOD rows: {100 * full:+.1f}]")
+        lines2.append(
+            f"  {n:34s} {100 * pt:+.1f} pts (95% CI {100 * lo:+.1f} to {100 * hi:+.1f})   [all OOD rows: {100 * full:+.1f}]")
     print("\n".join(lines2))
     (AUDIT / "audit_reviewed_summary.txt").write_text("\n".join(lines + lines2) + "\n")
-    print(f"\nSaved audit_reviewed_f1.csv, audit_reviewed_summary.txt to {AUDIT}/")
+    print(
+        f"\nSaved audit_reviewed_f1.csv, audit_reviewed_summary.txt to {AUDIT}/")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--export", type=int, default=None, help="write audit_review.csv with the N largest flagged clusters")
-    ap.add_argument("--labels", default=None, help="the filled-in audit_review.csv")
+    ap.add_argument("--export", type=int, default=None,
+                    help="write audit_review.csv with the N largest flagged clusters")
+    ap.add_argument("--labels", default=None,
+                    help="the filled-in audit_review.csv")
     ap.add_argument("--n-boot", type=int, default=500)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()

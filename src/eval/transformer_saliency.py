@@ -1,5 +1,5 @@
 """
-SmartSpend -- word-level saliency for a fine-tuned transformer, by OCCLUSION.
+Word-level saliency for a fine-tuned transformer, by OCCLUSION.
 
 Method: remove one word at a time from the transaction text and measure how much the
 model's probability for a class drops. For a word w:

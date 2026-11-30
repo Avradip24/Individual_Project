@@ -1,5 +1,5 @@
 """
-SmartSpend — Classical v2, extra check: did tuning or the new features
+Classical v2, extra check: did tuning or the new features
 drive Logistic Regression's OOD gain?
 
 In the tuned v2 run, Logistic Regression went from 0.7982 (v1) to 0.8811 OOD

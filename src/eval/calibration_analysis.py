@@ -1,5 +1,5 @@
 """
-SmartSpend — Confidence calibration / Expected Calibration Error (ECE).
+Confidence calibration / Expected Calibration Error (ECE).
 
 A model is well-calibrated if, among all predictions where it states X%
 confidence, it is actually correct about X% of the time. ECE measures the

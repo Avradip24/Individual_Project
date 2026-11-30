@@ -1,5 +1,5 @@
 """
-SmartSpend -- Learning curves (Colab GPU part): fine-tuned transformer at
+Learning curves (Colab GPU part): fine-tuned transformer at
 several training-set sizes.
 
 Mirrors train_distilbert_finetuned.py exactly (class-weighted loss, 6-epoch

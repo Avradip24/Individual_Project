@@ -14,9 +14,10 @@ RAW_DIR = Path("data/raw")
 INTERIM_DIR = Path("data/interim")
 INTERIM_DIR.mkdir(parents=True, exist_ok=True)
 
-# Cap per-category rows pulled from the much larger Mitulshah source so it
-# matches US Bank v2's 4,000/category exactly — a balanced 50/50 blend,
-# neither source dominates the merged dataset.
+# Cap per-category rows pulled from the much larger Mitulshah source at 4,000, the
+# same per-raw-category size as US Bank v2. Because the sources have different
+# numbers of raw categories, the merged set is not 50/50 overall (68,000 US Bank
+# rows vs 28,000 Mitul Shah rows), and the 13 final classes are unbalanced.
 MITULSHAH_PER_CATEGORY_CAP = 4_000
 RANDOM_SEED = 42
 
@@ -83,7 +84,6 @@ print(f"Mitulshah: dropping {dropped} rows from unmapped categories "
 df2 = df2.dropna(subset=["final_category"])
 
 # Subsample per category so this source doesn't dwarf US Bank v2
-# Subsample per category so this source doesn't dwarf US Bank v2.
 # (Using an explicit loop instead of groupby().apply() — some pandas
 # versions silently drop the grouping column when apply() returns the
 # group unchanged, which is what caused the KeyError.)

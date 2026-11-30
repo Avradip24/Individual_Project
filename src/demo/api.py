@@ -1,5 +1,5 @@
 """
-SmartSpend demonstrator -- a minimal FastAPI service around two of the trained classifiers.
+Demonstrator -- a minimal FastAPI service around two of the trained classifiers.
 
     GET  /          the web interface (src/demo/static/index.html)
     GET  /health    liveness plus which models are loaded in memory

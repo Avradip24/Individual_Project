@@ -1,5 +1,5 @@
 """
-SmartSpend -- hyperparameter sensitivity check for the fine-tuned transformers.
+Hyperparameter sensitivity check for the fine-tuned transformers.
 
 Question: are the transformer results limited by the (untuned, Hugging Face default)
 training configuration? The original runs used learning rate 5e-5, no warm-up, no weight
@@ -103,7 +103,8 @@ def zip_and_download(paths, zip_name: str, download: bool):
         return
     try:
         from google.colab import files
-        files.download(zip_name)  # works only when run with %run, not with !python
+        # works only when run with %run, not with !python
+        files.download(zip_name)
         print("Download started - check your browser's downloads "
               "(allow multiple downloads if the browser asks).", flush=True)
     except Exception as e:  # ImportError outside Colab; AttributeError under !python
@@ -118,7 +119,8 @@ def main():
                     help="do not trigger the Colab browser download")
     ap.add_argument("--model", required=True, choices=list(MODELS))
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
-    ap.add_argument("--configs", nargs="+", required=True, choices=list(CONFIGS))
+    ap.add_argument("--configs", nargs="+",
+                    required=True, choices=list(CONFIGS))
     ap.add_argument("--data-dir", default="data/processed")
     ap.add_argument("--out-dir", default="reports/robustness/sensitivity")
     ap.add_argument("--model-name", default=None,
@@ -147,11 +149,12 @@ def main():
     num_labels = len(enc.classes_)
     y_train_e, y_val_e = enc.transform(y_train), enc.transform(y_val)
     y_test_e, y_ood_e = enc.transform(y_test), enc.transform(y_ood)
-    cw = compute_class_weight("balanced", classes=np.arange(num_labels), y=y_train_e)
+    cw = compute_class_weight(
+        "balanced", classes=np.arange(num_labels), y=y_train_e)
     class_weights = torch.tensor(cw, dtype=torch.float)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    mk = lambda X, y: TransactionDataset(tokenizer, X, y, args.max_length)  # noqa: E731
+    def mk(X, y): return TransactionDataset(tokenizer, X, y, args.max_length)  # noqa: E731
     train_ds, val_ds = mk(X_train, y_train_e), mk(X_val, y_val_e)
     test_ds, ood_ds = mk(X_test, y_test_e), mk(X_ood, y_ood_e)
 
@@ -171,89 +174,99 @@ def main():
             if results_path.exists() else [])
 
     for cfg in args.configs:
-      lr, warmup, wd = CONFIGS[cfg]
-      for seed in args.seeds:
-          tag = f"{args.model}_{cfg}_seed{seed}"
-          needed = [out_dir / f"{tag}_{s}{x}.npy" for s in ("test", "ood")
-                    for x in ("", "_logits")]
-          if all(p.exists() for p in needed):
-              print(f"\n== seed {seed}: already done, skipping", flush=True)
-              continue
+        lr, warmup, wd = CONFIGS[cfg]
+        for seed in args.seeds:
+            tag = f"{args.model}_{cfg}_seed{seed}"
+            needed = [out_dir / f"{tag}_{s}{x}.npy" for s in ("test", "ood")
+                      for x in ("", "_logits")]
+            if all(p.exists() for p in needed):
+                print(f"\n== seed {seed}: already done, skipping", flush=True)
+                continue
 
-          print(f"\n{'=' * 60}\n== {args.model} {cfg} seed {seed}\n{'=' * 60}", flush=True)
-          set_seed(seed)  # BEFORE model creation: seeds the new classification head
-          model = AutoModelForSequenceClassification.from_pretrained(
-              model_name, num_labels=num_labels)
+            print(
+                f"\n{'=' * 60}\n== {args.model} {cfg} seed {seed}\n{'=' * 60}", flush=True)
+            # BEFORE model creation: seeds the new classification head
+            set_seed(seed)
+            model = AutoModelForSequenceClassification.from_pretrained(
+                model_name, num_labels=num_labels)
 
-          ckpt_dir = Path("tmp_checkpoints") / tag
-          # warm-up as a number of steps (warmup_ratio was removed in new transformers versions)
-          warmup_steps = int(round(warmup * np.ceil(len(train_ds) / args.batch_size) * args.epochs))
-          targs = TrainingArguments(
-              output_dir=str(ckpt_dir),
-              num_train_epochs=args.epochs,
-              per_device_train_batch_size=args.batch_size,
-              per_device_eval_batch_size=args.batch_size * 2,
-              eval_strategy="epoch",
-              save_strategy="epoch",
-              load_best_model_at_end=True,
-              metric_for_best_model="macro_f1",
-              greater_is_better=True,
-              logging_steps=200,
-              save_total_limit=2,
-              seed=seed,
+            ckpt_dir = Path("tmp_checkpoints") / tag
+            # warm-up as a number of steps (warmup_ratio was removed in new transformers versions)
+            warmup_steps = int(
+                round(warmup * np.ceil(len(train_ds) / args.batch_size) * args.epochs))
+            targs = TrainingArguments(
+                output_dir=str(ckpt_dir),
+                num_train_epochs=args.epochs,
+                per_device_train_batch_size=args.batch_size,
+                per_device_eval_batch_size=args.batch_size * 2,
+                eval_strategy="epoch",
+                save_strategy="epoch",
+                load_best_model_at_end=True,
+                metric_for_best_model="macro_f1",
+                greater_is_better=True,
+                logging_steps=200,
+                save_total_limit=2,
+                seed=seed,
                 learning_rate=lr, warmup_steps=warmup_steps, weight_decay=wd,
-              report_to="none",
-          )
-          trainer = WeightedTrainer(
-              model=model, args=targs, train_dataset=train_ds, eval_dataset=val_ds,
-              compute_metrics=compute_metrics,
-              callbacks=[EarlyStoppingCallback(early_stopping_patience=2)],
-          )
+                report_to="none",
+            )
+            trainer = WeightedTrainer(
+                model=model, args=targs, train_dataset=train_ds, eval_dataset=val_ds,
+                compute_metrics=compute_metrics,
+                callbacks=[EarlyStoppingCallback(early_stopping_patience=2)],
+            )
 
-          start = time.time()
-          trainer.train()
-          minutes = (time.time() - start) / 60
+            start = time.time()
+            trainer.train()
+            minutes = (time.time() - start) / 60
 
-          best_epoch = None
-          for h in trainer.state.log_history:
-              if "eval_macro_f1" in h and abs(h["eval_macro_f1"] - trainer.state.best_metric) < 1e-12:
-                  best_epoch = h.get("epoch")
-          row = {"model": args.model, "config": cfg, "lr": lr, "warmup": warmup,
+            best_epoch = None
+            for h in trainer.state.log_history:
+                if "eval_macro_f1" in h and abs(h["eval_macro_f1"] - trainer.state.best_metric) < 1e-12:
+                    best_epoch = h.get("epoch")
+            row = {"model": args.model, "config": cfg, "lr": lr, "warmup": warmup,
                    "weight_decay": wd, "seed": seed, "train_minutes": round(minutes, 1),
-                 "best_epoch": best_epoch,
-                 "epochs_run": round(trainer.state.epoch, 2),
-                 "val_macro_f1": round(float(trainer.state.best_metric), 4)}
+                   "best_epoch": best_epoch,
+                   "epochs_run": round(trainer.state.epoch, 2),
+                   "val_macro_f1": round(float(trainer.state.best_metric), 4)}
 
-          for split, ds, y_e in (("test", test_ds, y_test_e), ("ood", ood_ds, y_ood_e)):
-              logits = trainer.predict(ds).predictions.astype(np.float32)
-              probs = softmax(logits.astype(np.float64), axis=1).astype(np.float32)
-              np.save(out_dir / f"{tag}_{split}.npy", probs)
-              np.save(out_dir / f"{tag}_{split}_logits.npy", logits)
-              pred = probs.argmax(1)
-              row[f"{split}_accuracy"] = round(accuracy_score(y_e, pred), 4)
-              row[f"{split}_macro_f1"] = round(f1_score(y_e, pred, average="macro"), 4)
+            for split, ds, y_e in (("test", test_ds, y_test_e), ("ood", ood_ds, y_ood_e)):
+                logits = trainer.predict(ds).predictions.astype(np.float32)
+                probs = softmax(logits.astype(np.float64),
+                                axis=1).astype(np.float32)
+                np.save(out_dir / f"{tag}_{split}.npy", probs)
+                np.save(out_dir / f"{tag}_{split}_logits.npy", logits)
+                pred = probs.argmax(1)
+                row[f"{split}_accuracy"] = round(accuracy_score(y_e, pred), 4)
+                row[f"{split}_macro_f1"] = round(
+                    f1_score(y_e, pred, average="macro"), 4)
 
-          print(f"{cfg} seed {seed}: val {row['val_macro_f1']} | test {row['test_macro_f1']} | "
-                f"OOD macro F1 {row['ood_macro_f1']} | {minutes:.1f} min", flush=True)
-          rows = [r for r in rows if not (r["seed"] == seed and r["config"] == cfg)] + [row]
-          pd.DataFrame(rows).sort_values(["config", "seed"]).to_csv(results_path, index=False)
+            print(f"{cfg} seed {seed}: val {row['val_macro_f1']} | test {row['test_macro_f1']} | "
+                  f"OOD macro F1 {row['ood_macro_f1']} | {minutes:.1f} min", flush=True)
+            rows = [r for r in rows if not (
+                r["seed"] == seed and r["config"] == cfg)] + [row]
+            pd.DataFrame(rows).sort_values(
+                ["config", "seed"]).to_csv(results_path, index=False)
 
-          # free GPU memory and delete the (large) checkpoints
-          del trainer, model
-          gc.collect()
-          if torch.cuda.is_available():
-              torch.cuda.empty_cache()
-          shutil.rmtree(ckpt_dir, ignore_errors=True)
+            # free GPU memory and delete the (large) checkpoints
+            del trainer, model
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            shutil.rmtree(ckpt_dir, ignore_errors=True)
 
-          # download this seed right away, so a Colab disconnect never loses finished work
-          zip_and_download(needed + [results_path], f"{tag}_results.zip", not args.no_download)
+            # download this seed right away, so a Colab disconnect never loses finished work
+            zip_and_download(needed + [results_path],
+                             f"{tag}_results.zip", not args.no_download)
 
     print(f"\nDone. Results: {results_path}")
     if results_path.exists():
         print(pd.read_csv(results_path).to_string(index=False))
     # one combined zip of every seed of this model
-    all_files = sorted(out_dir.glob(f"{args.model}_*_seed*.npy")) + [results_path]
-    zip_and_download(all_files, f"{args.model}_sensitivity_all.zip", not args.no_download)
+    all_files = sorted(out_dir.glob(
+        f"{args.model}_*_seed*.npy")) + [results_path]
+    zip_and_download(
+        all_files, f"{args.model}_sensitivity_all.zip", not args.no_download)
 
 
 if __name__ == "__main__":

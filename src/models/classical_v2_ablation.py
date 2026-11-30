@@ -1,5 +1,5 @@
 """
-SmartSpend — Classical v2, step 1: feature ablation.
+Classical v2, step 1: feature ablation.
 
 Question: which part of the expose's feature set actually improves
 generalization to unseen merchants? Trains ONE fixed model (Linear SVM, the

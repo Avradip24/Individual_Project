@@ -1,5 +1,5 @@
 """
-SmartSpend — Classical v2: shared feature pipeline.
+Classical v2: shared feature pipeline.
 
 Implements the feature extraction the expose specifies for the classical
 models: TF-IDF over words AND character n-grams, augmented with

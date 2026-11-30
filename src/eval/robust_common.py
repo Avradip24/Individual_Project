@@ -1,5 +1,5 @@
 """
-SmartSpend -- shared helpers for the robustness experiments
+Shared helpers for the robustness experiments
 (seed stability, selective prediction, temperature scaling, hybrid cascade).
 
 Everything reads the probability files that calibration_all_models.py already
@@ -45,7 +45,8 @@ def load_split(split: str):
     df = pd.read_csv(DATA_DIR / f"{fname}.csv")
     classes = json.loads(LABELS_JSON.read_text())
     y = LabelEncoder().fit(classes).transform(df["final_category"])
-    clusters = df["merchant_cluster"].to_numpy() if "merchant_cluster" in df else None
+    clusters = df["merchant_cluster"].to_numpy(
+    ) if "merchant_cluster" in df else None
     return df, y, classes, clusters
 
 

@@ -1,5 +1,5 @@
 """
-SmartSpend — Transformer approach 1: multilingual sentence-embedding model
+Transformer approach 1: multilingual sentence-embedding model
 + lightweight classifier.
 
 Uses a FROZEN, pretrained multilingual sentence-transformer

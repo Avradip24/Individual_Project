@@ -1,5 +1,5 @@
 """
-SmartSpend -- merchant-cluster audit of the OOD split (local, CPU, nothing is retrained).
+Merchant-cluster audit of the OOD split (local, CPU, nothing is retrained).
 
 Question: are the "unseen" OOD merchants really unseen? split_dataset.py groups
 merchant keys (first two normalized tokens) with a fuzzy ratio >= 85, so two keys of

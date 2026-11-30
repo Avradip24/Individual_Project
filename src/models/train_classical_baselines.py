@@ -1,5 +1,5 @@
 """
-SmartSpend — classical ML baselines under a consistent protocol.
+Classical ML baselines under a consistent protocol.
  
 Trains Logistic Regression, Multinomial Naive Bayes, and Linear SVM on the
 SAME TF-IDF feature space (fit once, shared across all three), so any
@@ -130,7 +130,7 @@ for name, model in models.items():
 
 # ---------------------------------------------------------------------------
 # Summary table across all models and splits — this is the comparison
-# table you'll build on for the rest of the project.
+# table we'll build on for the rest of the project.
 # ---------------------------------------------------------------------------
 results_df = pd.DataFrame(results)
 print("\n\n=== SUMMARY: accuracy across all models and splits ===")

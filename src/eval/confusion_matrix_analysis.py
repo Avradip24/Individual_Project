@@ -1,5 +1,5 @@
 """
-SmartSpend — Confusion matrices + top confused category pairs.
+Confusion matrices + top confused category pairs.
 
 Early version for four models, kept for reference; the final analysis of all
 eight models is src/eval/confusion_matrices_all_models.py.
@@ -83,7 +83,7 @@ def top_confused_pairs(cm: np.ndarray, model_name: str, top_n: int = 10):
 all_top_confusions = []
 
 # ---------------------------------------------------------------------------
-# 1. Linear SVM (best classical model)
+# 1. Linear SVM
 # ---------------------------------------------------------------------------
 print("=" * 60)
 print("Linear SVM")

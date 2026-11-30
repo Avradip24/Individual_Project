@@ -1,5 +1,5 @@
 """
-SmartSpend -- Error analysis, part A: where do the models fail, and are the
+Error analysis, part A: where do the models fail, and are the
 failures the model's fault or the labels'?
 
 Uses the cached OOD probabilities of all eight models (reports/calibration/probs/,

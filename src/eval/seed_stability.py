@@ -1,5 +1,5 @@
 """
-SmartSpend -- seed stability of the fine-tuned transformers.
+Seed stability of the fine-tuned transformers.
 
 Reads the probability files written by train_transformer_seeds.py
 (reports/robustness/probs/<model>_seed<k>_{ood,test}.npy) and compares them with
@@ -34,7 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.robust_common import OUT_DIR, PROB_DIR, load_probs, load_split, macro_f1  # noqa: E402
 
 SEED_DIR = OUT_DIR / "probs"
-TRANSFORMERS = {"distilbert_finetuned": "distilbert", "minilm_finetuned": "minilm"}
+TRANSFORMERS = {"distilbert_finetuned": "distilbert",
+                "minilm_finetuned": "minilm"}
 ALL_MODELS = ["logistic_regression", "multinomial_nb", "linear_svm", "random_forest",
               "gradient_boosting", "frozen_embedding_logreg",
               "distilbert_finetuned", "minilm_finetuned"]
@@ -58,7 +59,8 @@ def main():
     for model, short in TRANSFORMERS.items():
         if model not in reported:
             continue
-        runs = [("reported run (seed 42)", reported[model]["ood"], reported[model]["test"])]
+        runs = [("reported run (seed 42)", reported[model]
+                 ["ood"], reported[model]["test"])]
         for ood_file in sorted(SEED_DIR.glob(f"{short}_seed*_ood.npy"),
                                key=lambda p: int(p.stem.split("_seed")[1].split("_")[0])):
             seed = int(ood_file.stem.split("_seed")[1].split("_")[0])
@@ -79,7 +81,7 @@ def main():
 
         d = pd.DataFrame([r for r in run_rows if r["model"] == model])
         ood = d["ood_macro_f1"].to_numpy()
-        sd = lambda v: float(np.std(v, ddof=1)) if len(v) > 1 else float("nan")  # noqa: E731
+        def sd(v): return float(np.std(v, ddof=1)) if len(v) > 1 else float("nan")  # noqa: E731
         summary_rows.append({
             "model": model, "n_runs": len(d),
             "ood_mean": round(ood.mean(), 4), "ood_sd": round(sd(ood), 4),
@@ -98,19 +100,23 @@ def main():
     # ---- figure: every run as a dot, mean +/- SD, Logistic Regression as a line ----
     fig, ax = plt.subplots(figsize=(4.6, 3.4))
     colors = {"distilbert_finetuned": "#2a6fbb", "minilm_finetuned": "#4d9a5b"}
-    names = {"distilbert_finetuned": "DistilBERT\n(fine-tuned)", "minilm_finetuned": "MiniLM\n(fine-tuned)"}
+    names = {
+        "distilbert_finetuned": "DistilBERT\n(fine-tuned)", "minilm_finetuned": "MiniLM\n(fine-tuned)"}
     for i, m in enumerate(TRANSFORMERS):
         d = runs_df[runs_df.model == m]
         if d.empty:
             continue
         rep = d.run.str.startswith("reported")
         jitter = np.linspace(-0.12, 0.12, len(d))
-        ax.scatter(i + jitter[~rep.to_numpy()], d.ood_macro_f1[~rep], color=colors[m], s=28, zorder=3, label="extra seed" if i == 0 else None)
+        ax.scatter(i + jitter[~rep.to_numpy()], d.ood_macro_f1[~rep],
+                   color=colors[m], s=28, zorder=3, label="extra seed" if i == 0 else None)
         ax.scatter(i + jitter[rep.to_numpy()], d.ood_macro_f1[rep], color=colors[m], s=60, marker="D", zorder=3,
                    edgecolor="black", label="reported run" if i == 0 else None)
         mu, sd_ = d.ood_macro_f1.mean(), d.ood_macro_f1.std(ddof=1)
-        ax.errorbar(i + 0.28, mu, yerr=sd_, color="black", capsize=4, lw=1.2, marker="_", ms=10)
-    ax.axhline(lr_ood, color="#d9731a", ls="--", lw=1.3, label="Logistic Regression")
+        ax.errorbar(i + 0.28, mu, yerr=sd_, color="black",
+                    capsize=4, lw=1.2, marker="_", ms=10)
+    ax.axhline(lr_ood, color="#d9731a", ls="--",
+               lw=1.3, label="Logistic Regression")
     ax.set_xticks(range(len(TRANSFORMERS)))
     ax.set_xticklabels([names[m] for m in TRANSFORMERS], fontsize=8)
     ax.set_xlim(-0.5, len(TRANSFORMERS) - 0.4)

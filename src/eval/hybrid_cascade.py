@@ -1,5 +1,5 @@
 """
-SmartSpend -- hybrid cascade: Logistic Regression first, DistilBERT as fallback.
+Hybrid cascade: Logistic Regression first, DistilBERT as fallback.
 
 Rule: run Logistic Regression. If its confidence (max probability) is at least
 tau, keep its answer; otherwise run DistilBERT and use that answer.
@@ -51,7 +51,8 @@ from src.eval.robust_common import (  # noqa: E402
     macro_f1,
 )
 
-QUANTILES = np.linspace(0.0, 1.0, 41)  # candidate fallback rates 0%, 2.5%, ... 100%
+# candidate fallback rates 0%, 2.5%, ... 100%
+QUANTILES = np.linspace(0.0, 1.0, 41)
 
 
 def cascade_pred(conf_lr, pred_lr, pred_bert, tau):
@@ -68,7 +69,7 @@ def choose_tau(conf_lr, pred_lr, pred_bert, y, tolerance):
         pred, fb = cascade_pred(conf_lr, pred_lr, pred_bert, tau)
         f1 = macro_f1(y, pred)
         cands.append((fb, f1, tau))
-        if best_any is None or f1 > best_any[1]:
+        if best_any is None or f1 > best_any[1]:  # pylint: disable=unsubscriptable-object
             best_any = (fb, f1, tau)
     ok = [c for c in cands if c[1] >= target]
     return min(ok, key=lambda c: c[0]) if ok else best_any
@@ -82,13 +83,16 @@ def main():
                     help="allowed macro-F1 loss versus DistilBERT-only on the calibration half")
     ap.add_argument("--repeats", type=int, default=20)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--lr-ms", type=float, default=None, help="Logistic Regression ms per transaction")
-    ap.add_argument("--bert-ms", type=float, default=None, help="DistilBERT ms per transaction")
+    ap.add_argument("--lr-ms", type=float, default=None,
+                    help="Logistic Regression ms per transaction")
+    ap.add_argument("--bert-ms", type=float, default=None,
+                    help="DistilBERT ms per transaction")
     args = ap.parse_args()
     OUT_DIR = apply_common_args(args)
 
     _, y, _, clusters = load_split("ood")
-    p_lr, p_bert = load_probs("logistic_regression", "ood"), load_probs("distilbert_finetuned", "ood")
+    p_lr, p_bert = load_probs("logistic_regression", "ood"), load_probs(
+        "distilbert_finetuned", "ood")
     conf_lr, pred_lr, pred_bert = p_lr.max(1), p_lr.argmax(1), p_bert.argmax(1)
     rng = np.random.default_rng(args.seed)
 
@@ -103,7 +107,8 @@ def main():
         # random routing with the same fallback rate (average of 5 draws)
         rand_f1 = np.mean([macro_f1(yv, np.where(rng.random(ev.sum()) < fb, pred_bert[ev], pred_lr[ev]))
                            for _ in range(5)])
-        oracle = np.where(lr_ok | ~bert_ok, pred_lr[ev], pred_bert[ev])  # LR if right or both wrong
+        # LR if right or both wrong
+        oracle = np.where(lr_ok | ~bert_ok, pred_lr[ev], pred_bert[ev])
         lr_wrong = ~lr_ok
         row = {"repeat": r, "tau": round(float(tau), 4) if np.isfinite(tau) else np.inf,
                "calib_fallback": round(fb_c, 4), "calib_f1_cascade": round(f1_c, 4),
@@ -126,7 +131,8 @@ def main():
                             "sd": rep[cols].replace(np.inf, np.nan).std(ddof=1)}).round(4)
     summary.to_csv(OUT_DIR / "hybrid_cascade_summary.csv")
     pd.set_option("display.width", 200)
-    print(f"tolerance = {args.tolerance}, {args.repeats} random cluster splits\n")
+    print(
+        f"tolerance = {args.tolerance}, {args.repeats} random cluster splits\n")
     print(summary.to_string())
 
     # ---- frontier on all OOD rows (descriptive only: tau is NOT chosen from this) ----
@@ -142,8 +148,10 @@ def main():
     fig, ax = plt.subplots(figsize=(5.2, 3.6))
     ax.plot(100 * frontier.fallback_rate, frontier.macro_f1, color="#2a6fbb", lw=1.8,
             label="LR first, DistilBERT fallback")
-    ax.axhline(macro_f1(y, pred_bert), color="#2a6fbb", ls=":", lw=1, label="DistilBERT only")
-    ax.axhline(macro_f1(y, pred_lr), color="#d9731a", ls="--", lw=1, label="Logistic Regression only")
+    ax.axhline(macro_f1(y, pred_bert), color="#2a6fbb",
+               ls=":", lw=1, label="DistilBERT only")
+    ax.axhline(macro_f1(y, pred_lr), color="#d9731a", ls="--",
+               lw=1, label="Logistic Regression only")
     ax.scatter(100 * rep.eval_fallback.mean(), rep.f1_cascade.mean(), color="black", zorder=3, s=25,
                label="chosen on calibration clusters\n(mean over splits)")
     ax.set_xlabel("share of transactions sent to DistilBERT (%)")

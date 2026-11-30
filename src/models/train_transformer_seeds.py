@@ -1,5 +1,5 @@
 """
-SmartSpend -- repeated-seed fine-tuning of DistilBERT / multilingual MiniLM.
+Repeated-seed fine-tuning of DistilBERT / multilingual MiniLM.
 
 Purpose: measure how much the reported OOD macro F1 depends on the random seed
 (classification-head initialisation, data order, dropout). Everything else is
@@ -33,7 +33,7 @@ Output (in --out-dir):
                                    best epoch, training minutes
 
 Download: after every seed a small zip (<model>_seed<k>_results.zip, ~2 MB) is
-downloaded to your browser automatically, and a combined <model>_all_seeds.zip at
+downloaded to the browser automatically, and a combined <model>_all_seeds.zip at
 the end (use --no-download to switch this off). Unzip into reports/robustness/probs/.
 
 Note: GPU training is not bit-for-bit deterministic even with a fixed seed;
@@ -115,7 +115,8 @@ def zip_and_download(paths, zip_name: str, download: bool):
         print("Download started - check your browser's downloads "
               "(allow multiple downloads if the browser asks).", flush=True)
     except ImportError:
-        print(f"(Not running in Colab - zip is at {os.path.abspath(zip_name)})")
+        print(
+            f"(Not running in Colab - zip is at {os.path.abspath(zip_name)})")
 
 
 def main():
@@ -152,11 +153,12 @@ def main():
     num_labels = len(enc.classes_)
     y_train_e, y_val_e = enc.transform(y_train), enc.transform(y_val)
     y_test_e, y_ood_e = enc.transform(y_test), enc.transform(y_ood)
-    cw = compute_class_weight("balanced", classes=np.arange(num_labels), y=y_train_e)
+    cw = compute_class_weight(
+        "balanced", classes=np.arange(num_labels), y=y_train_e)
     class_weights = torch.tensor(cw, dtype=torch.float)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    mk = lambda X, y: TransactionDataset(tokenizer, X, y, args.max_length)  # noqa: E731
+    def mk(X, y): return TransactionDataset(tokenizer, X, y, args.max_length)  # noqa: E731
     train_ds, val_ds = mk(X_train, y_train_e), mk(X_val, y_val_e)
     test_ds, ood_ds = mk(X_test, y_test_e), mk(X_ood, y_ood_e)
 
@@ -184,7 +186,8 @@ def main():
             continue
 
         print(f"\n{'=' * 60}\n== {args.model} seed {seed}\n{'=' * 60}", flush=True)
-        set_seed(seed)  # BEFORE model creation: seeds the new classification head
+        # BEFORE model creation: seeds the new classification head
+        set_seed(seed)
         model = AutoModelForSequenceClassification.from_pretrained(
             model_name, num_labels=num_labels)
 
@@ -225,17 +228,20 @@ def main():
 
         for split, ds, y_e in (("test", test_ds, y_test_e), ("ood", ood_ds, y_ood_e)):
             logits = trainer.predict(ds).predictions.astype(np.float32)
-            probs = softmax(logits.astype(np.float64), axis=1).astype(np.float32)
+            probs = softmax(logits.astype(np.float64),
+                            axis=1).astype(np.float32)
             np.save(out_dir / f"{tag}_{split}.npy", probs)
             np.save(out_dir / f"{tag}_{split}_logits.npy", logits)
             pred = probs.argmax(1)
             row[f"{split}_accuracy"] = round(accuracy_score(y_e, pred), 4)
-            row[f"{split}_macro_f1"] = round(f1_score(y_e, pred, average="macro"), 4)
+            row[f"{split}_macro_f1"] = round(
+                f1_score(y_e, pred, average="macro"), 4)
 
         print(f"seed {seed}: val {row['val_macro_f1']} | test {row['test_macro_f1']} | "
               f"OOD macro F1 {row['ood_macro_f1']} | {minutes:.1f} min", flush=True)
         rows = [r for r in rows if r["seed"] != seed] + [row]
-        pd.DataFrame(rows).sort_values("seed").to_csv(results_path, index=False)
+        pd.DataFrame(rows).sort_values(
+            "seed").to_csv(results_path, index=False)
 
         # free GPU memory and delete the (large) checkpoints
         del trainer, model
@@ -245,14 +251,17 @@ def main():
         shutil.rmtree(ckpt_dir, ignore_errors=True)
 
         # download this seed right away, so a Colab disconnect never loses finished work
-        zip_and_download(needed + [results_path], f"{tag}_results.zip", not args.no_download)
+        zip_and_download(needed + [results_path],
+                         f"{tag}_results.zip", not args.no_download)
 
     print(f"\nDone. Results: {results_path}")
     if results_path.exists():
         print(pd.read_csv(results_path).to_string(index=False))
     # one combined zip of every seed of this model
-    all_files = sorted(out_dir.glob(f"{args.model}_seed*.npy")) + [results_path]
-    zip_and_download(all_files, f"{args.model}_all_seeds.zip", not args.no_download)
+    all_files = sorted(out_dir.glob(
+        f"{args.model}_seed*.npy")) + [results_path]
+    zip_and_download(
+        all_files, f"{args.model}_all_seeds.zip", not args.no_download)
 
 
 if __name__ == "__main__":

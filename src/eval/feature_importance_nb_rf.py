@@ -1,5 +1,5 @@
 """
-SmartSpend -- feature importance for the two models feature_importance.py left out
+Feature importance for the two models feature_importance.py left out
 (Naive Bayes, Random Forest), plus the share of importance by feature group
 (word / char / hand) for Random Forest and XGBoost.
 

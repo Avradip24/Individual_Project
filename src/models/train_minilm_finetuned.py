@@ -1,5 +1,5 @@
 """
-SmartSpend — Transformer approach 4 (bonus): fine-tuned multilingual MiniLM.
+Transformer approach 4 (bonus): fine-tuned multilingual MiniLM.
 
 This uses the EXACT SAME base model as Approach 1 (the frozen embedding
 model, paraphrase-multilingual-MiniLM-L12-v2) but fine-tunes it end-to-end
@@ -115,7 +115,7 @@ test_dataset = TransactionDataset(X_test, y_test_enc)
 ood_dataset = TransactionDataset(X_ood, y_ood_enc)
 
 # num_labels here adds a fresh classification head on top of MiniLM's
-# pretrained encoder -- same "MISSING: classifier.weight" pattern you saw
+# pretrained encoder -- same "MISSING: classifier.weight" pattern we saw
 # when loading DistilBERT is expected here too, for the same reason.
 model = AutoModelForSequenceClassification.from_pretrained(
     MODEL_NAME, num_labels=num_labels)

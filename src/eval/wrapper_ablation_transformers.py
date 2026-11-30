@@ -1,11 +1,11 @@
 """
-SmartSpend -- wrapper-removal counterfactual for the TRANSFORMER-type models
+Wrapper-removal counterfactual for the TRANSFORMER-type models
 (fine-tuned DistilBERT, fine-tuned MiniLM, frozen MiniLM + LogReg). Companion to
 wrapper_ablation.py, which did the five classical models.
 
 Takes the 951 OOD rows containing `PREAUTHORIZED WITHDRAWAL` and re-scores them in three
 versions: original / phrase removed ("TO" kept) / merchant only. Also checks that the
-predictions on the ORIGINAL text reproduce the cached OOD predictions, so you know the
+predictions on the ORIGINAL text reproduce the cached OOD predictions, so we know the
 model was loaded correctly (max_length 32, same as training).
 
 Run from the project root (a few minutes on CPU):

@@ -1,5 +1,5 @@
 """
-SmartSpend -- Learning curves (laptop part): classical v2 models + frozen embedding.
+Learning curves (laptop part): classical v2 models + frozen embedding.
 
 Question: how much labelled data does each model need, and do the SMALL
 categories suffer first? Every model is retrained on stratified fractions of

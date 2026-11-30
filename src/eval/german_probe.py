@@ -1,5 +1,5 @@
 """
-SmartSpend -- informal German/English probe on several models (illustrative, NOT a metric).
+Informal German/English probe on several models (illustrative, NOT a metric).
 
 The 10 strings are the ones from the original DistilBERT probe (predict_distilbert.py,
 methodology log section 4.1), run here through the same models for a direct comparison:

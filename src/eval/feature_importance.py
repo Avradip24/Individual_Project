@@ -1,5 +1,5 @@
 """
-SmartSpend -- Error analysis, part B: what do the classical models actually use?
+Error analysis, part B: what do the classical models actually use?
 
 1. Top features per class for Logistic Regression and Linear SVM (largest positive
    coefficients), top features by gain for XGBoost.

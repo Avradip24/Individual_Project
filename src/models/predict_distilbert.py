@@ -1,8 +1,8 @@
 """
-SmartSpend — load the fine-tuned DistilBERT model and run predictions.
+Load the fine-tuned DistilBERT model and run predictions.
 
 Run this after extracting the downloaded zip into
-models/distilbert_finetuned/final/ (update MODEL_PATH below if you put it
+models/distilbert_finetuned/final/ (update MODEL_PATH below if it has been put
 somewhere else).
 """
 

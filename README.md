@@ -1,4 +1,4 @@
-# SmartSpend — Classical vs. Transformer NLP for Personal-Finance Transaction Categorization
+# Classical vs. Transformer NLP for Personal-Finance Transaction Categorization
 
 **Individual Project — M.Eng. Information Technology**
 Frankfurt University of Applied Sciences (FRA-UAS)

@@ -1,5 +1,5 @@
 """
-SmartSpend — Step 3b: split the merged dataset into train/val/test plus a
+Split the merged dataset into train/val/test plus a
 held-out unseen-merchant OOD partition.
 
 Approach:

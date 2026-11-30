@@ -1,5 +1,5 @@
 """
-SmartSpend — first classical baseline: Logistic Regression + TF-IDF.
+First classical baseline: Logistic Regression + TF-IDF.
 
 Purpose: validate the full pipeline end-to-end (data -> features -> model ->
 metrics) before building the remaining classical baselines (Naive Bayes,
@@ -43,11 +43,12 @@ X_val, y_val = load_split("val")
 X_test, y_test = load_split("test_in_distribution")
 X_ood, y_ood = load_split("test_ood")
 
-print(f"Train: {len(X_train)} | Val: {len(X_val)} | Test: {len(X_test)} | OOD: {len(X_ood)}")
+print(
+    f"Train: {len(X_train)} | Val: {len(X_val)} | Test: {len(X_test)} | OOD: {len(X_ood)}")
 
 # ---------------------------------------------------------------------------
 # Pipeline: TF-IDF (word unigrams+bigrams) -> Logistic Regression
-# class_weight="balanced" matters here — your categories range from 4,000
+# class_weight="balanced" matters here — the categories range from 4,000
 # (Insurance) to 12,000 (Entertainment/Shopping) rows, and an unweighted
 # model would just learn to favor the bigger classes.
 # ---------------------------------------------------------------------------

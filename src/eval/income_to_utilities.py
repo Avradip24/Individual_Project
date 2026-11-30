@@ -1,5 +1,5 @@
 """
-SmartSpend -- probe: which Income rows do Logistic Regression, Linear SVM and Naive Bayes
+Probe: which Income rows do Logistic Regression, Linear SVM and Naive Bayes
 send to Utilities (201, 146 and 137 rows)?
 
 For each model it prints the most common text templates (first three tokens, digits -> 0)

@@ -1,5 +1,5 @@
 """
-SmartSpend -- report figures that show ALL DistilBERT runs (reported run + extra seeds).
+Report figures that show ALL DistilBERT runs (reported run + extra seeds).
 
 The single-run figures written by selective_prediction.py / hybrid_cascade.py show
 only the reported run; the seed sweep showed that run is not representative for the

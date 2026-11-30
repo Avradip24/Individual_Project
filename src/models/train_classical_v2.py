@@ -1,5 +1,5 @@
 """
-SmartSpend — Classical v2, step 2: tuned classical baselines.
+Classical v2, step 2: tuned classical baselines.
 
 Differences from v1 (train_classical_baselines.py), as required by the expose:
   1. Features: word + character n-gram TF-IDF + hand-engineered features

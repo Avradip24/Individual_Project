@@ -1,5 +1,5 @@
 """
-SmartSpend -- Merchant-clustered bootstrap confidence intervals for the OOD scores.
+Merchant-clustered bootstrap confidence intervals for the OOD scores.
 
 Why: the OOD test set (16,031 rows) was built by holding out whole merchant
 clusters, and the error analysis showed that errors come in whole-merchant
@@ -52,7 +52,7 @@ SHORT = {"logistic_regression": "Logistic Regression v2", "multinomial_nb": "Nai
          "gradient_boosting": "XGBoost v2", "frozen_embedding_logreg": "Frozen MiniLM + LogReg",
          "distilbert_finetuned": "DistilBERT fine-tuned", "minilm_finetuned": "MiniLM fine-tuned"}
 
-# ---- copied from src/data/split_dataset.py (keep in sync) ----------------------------
+# ---- copied from src/data/split_dataset.py ----------------------------
 PROCESSOR_PREFIXES = [
     "PAYPAL INST XFER", "PYPL INST XFER", "PYPL", "VENMO PAYMENT TO", "VENMO",
     "CASH APP PAYMENT TO", "CASH APP", "SQ ", "APPLE PAY", "GOOGLE PAY",

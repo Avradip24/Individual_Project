@@ -1,5 +1,5 @@
 """
-SmartSpend -- cluster-aware temperature scaling.
+Cluster-aware temperature scaling.
 
 Temperature scaling divides the logits by one number T > 0 before the softmax.
 It changes confidence, never the predicted class, so accuracy and macro F1 stay
@@ -53,7 +53,7 @@ from src.eval.robust_common import (  # noqa: E402
 
 
 def fit_temperature(p, y) -> float:
-    f = lambda logT: nll(apply_temperature(p, float(np.exp(logT))), y)  # noqa: E731
+    def f(logT): return nll(apply_temperature(p, float(np.exp(logT))), y)  # noqa: E731
     res = minimize_scalar(f, bounds=(np.log(0.05), np.log(50.0)), method="bounded",
                           options={"xatol": 1e-4})
     return float(np.exp(res.x))
@@ -80,7 +80,8 @@ def main():
     global OUT_DIR
     ap = argparse.ArgumentParser()
     add_common_args(ap)
-    ap.add_argument("--models", nargs="+", default=["logistic_regression", "distilbert_finetuned"])
+    ap.add_argument("--models", nargs="+",
+                    default=["logistic_regression", "distilbert_finetuned"])
     ap.add_argument("--repeats", type=int, default=20)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -105,7 +106,8 @@ def main():
                 rows.append({"model": m, "repeat": r, "condition": cond, "T": round(T, 4),
                              "n_eval": int(ev.sum()), **metrics(pe, y[ev])})
                 if r == 0:
-                    first_split_points[(m, cond)] = reliability_points(pe, y[ev])
+                    first_split_points[(m, cond)] = reliability_points(
+                        pe, y[ev])
         print(f"{DISPLAY.get(m, m)}: T(ID) = {T_id:.3f}")
 
     rep = pd.DataFrame(rows)
@@ -133,8 +135,10 @@ def main():
                 ax.plot(pts[:, 0], pts[:, 1], color="#2a6fbb", lw=1)
                 ax.scatter(pts[:, 0], pts[:, 1], s=20 + 380 * pts[:, 2], color="#2a6fbb",
                            alpha=0.8, edgecolor="white")
-            e = rep[(rep.model == m) & (rep.condition == c) & (rep.repeat == 0)].ece.iloc[0]
-            ax.set_title(f"{DISPLAY.get(m, m)}\n{c}  (ECE {e:.3f})", fontsize=8)
+            e = rep[(rep.model == m) & (rep.condition == c)
+                    & (rep.repeat == 0)].ece.iloc[0]
+            ax.set_title(
+                f"{DISPLAY.get(m, m)}\n{c}  (ECE {e:.3f})", fontsize=8)
             ax.set_xlim(0, 1)
             ax.set_ylim(0, 1)
             ax.grid(alpha=0.25)

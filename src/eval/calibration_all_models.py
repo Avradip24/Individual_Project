@@ -1,5 +1,5 @@
 """
-SmartSpend -- Calibration (ECE + reliability diagrams) for all eight models.
+Calibration (ECE + reliability diagrams) for all eight models.
 
 A model is well calibrated if "I am 80% confident" is right about 80% of the
 time. ECE is the sample-weighted average gap between confidence and accuracy
