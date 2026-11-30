@@ -1,6 +1,6 @@
 # Category Labeling Guideline (v0.2)
 
-**Purpose:** This document operationalizes the 13-category taxonomy (11 spending categories plus Income and Other) so that labeling stays consistent across data sources, across time, and across whoever does the annotation, including the OOD/multilingual slice. Every ambiguous transaction should be resolvable by checking this document, not by gut feeling. The version number changes whenever a rule changes, and each change is noted in the changelog at the bottom; this is part of the dataset documentation.
+**Purpose:** This document operationalizes the 13-category taxonomy (11 spending categories plus Income and Other) so that labeling stays consistent across data sources, across time, and across whoever does the annotation, including the OOD/multilingual slice. Every ambiguous transaction should be resolvable by checking this document. The version number changes whenever a rule changes, and each change is noted in the changelog at the bottom; this is part of the dataset documentation.
 
 ---
 
@@ -115,7 +115,7 @@ For each category: **scope**, **includes**, **excludes**, and 3–4 example tran
 
 - Label in batches of ~50–100 at a time; re-read this guideline before each batch to avoid rule drift over a long session.
 - For the self-labeled OOD/German slice: apply the exact same rules — do not create looser rules just because it's a smaller hand-labeled set.
-- If a genuinely new pattern shows up that isn't covered here, add it to this document immediately (with an example), don't just decide silently — this is what "documented dataset" means for the project deliverable.
+- If a genuinely new pattern shows up that isn't covered here, add it to this document immediately (with an example) — this is what "documented dataset" means for the project deliverable.
 
 ---
 
