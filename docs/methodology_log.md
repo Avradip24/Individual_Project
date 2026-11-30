@@ -1,4 +1,4 @@
-# SmartSpend — Methodology & Experiment Log
+# Methodology & Experiment Log
 
 Running record of technical decisions, rationale, and results. Update this
 as the project progresses — this is written to be adaptable almost

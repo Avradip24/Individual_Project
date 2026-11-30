@@ -1,6 +1,6 @@
-# SmartSpend — Category Labeling Guideline (v0.1)
+# Category Labeling Guideline (v0.2)
 
-**Purpose:** This document operationalizes the 11-category taxonomy so that labeling stays consistent across data sources, across time, and across whoever does the annotation (you, and later, anyone helping with the OOD/multilingual slice). Every ambiguous transaction should be resolvable by checking this doc, not by gut feeling. Update the version number whenever you change a rule, and note the change in a changelog at the bottom — this becomes part of your dataset documentation deliverable.
+**Purpose:** This document operationalizes the 13-category taxonomy (11 spending categories plus Income and Other) so that labeling stays consistent across data sources, across time, and across whoever does the annotation, including the OOD/multilingual slice. Every ambiguous transaction should be resolvable by checking this document, not by gut feeling. The version number changes whenever a rule changes, and each change is noted in the changelog at the bottom; this is part of the dataset documentation.
 
 ---
 
@@ -39,7 +39,7 @@ For each category: **scope**, **includes**, **excludes**, and 3–4 example tran
 - **Examples:** `AMAZON.DE MKTP`, `ZALANDO PAYMENTS`, `MEDIAMARKT FFM`, `IKEA DEUTSCHLAND`
 
 ### Utilities
-- **Scope:** Recurring home-operating running costs (services consumed, not the roof over your head).
+- **Scope:** Recurring home-operating running costs (services consumed, not the cost of the home itself).
 - **Includes:** Electricity, gas, water, internet, mobile phone plans, waste collection fees.
 - **Excludes:** Rent or mortgage payments (→ Housing).
 - **Examples:** `MAINOVA AG FFM`, `TELEKOM DEUTSCHLAND`, `VODAFONE GMBH`, `ENTEGA STROM`
@@ -104,10 +104,10 @@ For each category: **scope**, **includes**, **excludes**, and 3–4 example tran
 
 ## 3. Handling Special Cases
 
-- **Refunds/reversals:** Label with the *original* category the refund corresponds to, not "Other" — note the transaction as a refund in a separate boolean column if your dataset schema supports it.
-- **Recurring subscriptions with ambiguous merchant names** (e.g., generic payment processor strings like `PAYPAL *XYZ123`): if the underlying merchant can't be identified from the string alone, label as Other and flag for exclusion from clean training examples, since this exact ambiguity is realistic noise you want represented but shouldn't force a false-confident label.
+- **Refunds/reversals:** Label with the *original* category the refund corresponds to, not "Other" — note the transaction as a refund in a separate boolean column if the dataset schema supports it.
+- **Recurring subscriptions with ambiguous merchant names** (e.g., generic payment processor strings like `PAYPAL *XYZ123`): if the underlying merchant can't be identified from the string alone, label as Other and flag for exclusion from clean training examples, since this exact ambiguity is realistic noise that should be represented but should not force a falsely confident label.
 - **Multi-item transactions:** Label by the *dominant* purchase type where identifiable; otherwise Other.
-- **Confidence flag:** For borderline calls, add a `label_confidence: low/medium/high` field. This lets you later filter for a "clean" high-confidence training subset versus the full noisy set, and gives you material for the error-analysis chapter.
+- **Confidence flag:** For borderline calls, add a `label_confidence: low/medium/high` field. This allows a later filter for a "clean" high-confidence training subset versus the full noisy set, and gives material for the error analysis.
 
 ---
 
@@ -115,7 +115,7 @@ For each category: **scope**, **includes**, **excludes**, and 3–4 example tran
 
 - Label in batches of ~50–100 at a time; re-read this guideline before each batch to avoid rule drift over a long session.
 - For the self-labeled OOD/German slice: apply the exact same rules — do not create looser rules just because it's a smaller hand-labeled set.
-- If a genuinely new pattern shows up that isn't covered here, add it to this document immediately (with an example), don't just decide silently — this is what "documented dataset" means for your deliverable.
+- If a genuinely new pattern shows up that isn't covered here, add it to this document immediately (with an example), don't just decide silently — this is what "documented dataset" means for the project deliverable.
 
 ---
 
