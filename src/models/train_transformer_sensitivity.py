@@ -102,7 +102,7 @@ def zip_and_download(paths, zip_name: str, download: bool):
     if not download:
         return
     try:
-        from google.colab import files
+        from google.colab import files  # pylint: disable=import-error,import-outside-toplevel
         # works only when run with %run, not with !python
         files.download(zip_name)
         print("Download started - check your browser's downloads "

@@ -3,7 +3,7 @@ Classical ML baselines under a consistent protocol.
  
 Trains Logistic Regression, Multinomial Naive Bayes, and Linear SVM on the
 SAME TF-IDF feature space (fit once, shared across all three), so any
-performance difference you see reflects the algorithm, not different
+performance difference we see reflects the algorithm, not different
 features. This directly matches the expose's requirement for "a consistent
 feature engineering and hyperparameter tuning protocol across all classical
 models."

@@ -3,7 +3,7 @@ Manual review step of the merchant-cluster audit (local, CPU).
 
 merchant_cluster_audit.py flags OOD clusters whose first word also starts a training key. That rule
 catches real leaks (NETFLIX ~ NETFLIX ACH, CHEVRON ~ CHEVRON UK, LYFT TRIP ~ LYFT STORE) but also generic
-words (PREAUTHORIZED, MONTHLY, CASH, UNITED, STATE). This script lets YOU decide, for the largest flagged
+words (PREAUTHORIZED, MONTHLY, CASH, UNITED, STATE). This script lets us decide, for the largest flagged
 clusters, whether the OOD merchant is the same brand as the closest training merchant.
 
 Step 1 (export):   uv run python src/eval/merchant_audit_review.py --export 200

@@ -1,7 +1,7 @@
 <#
 What it does:
   1. unzips new Colab seed downloads (distilbert_seed*_results.zip, minilm_seed*_results.zip,
-     or the *_all_seeds.zip files) from your Downloads folder into reports\robustness\probs;
+     or the *_all_seeds.zip files) from the Downloads folder into reports\robustness\probs;
      without such zips it uses the seed files already in that folder (they are in the repository)
   2. runs seed_stability, selective_prediction, temperature_scaling, hybrid_cascade
   3. writes a full log (robustness_log.txt) and bundles all CSVs/PNGs into robustness_results.zip
@@ -11,7 +11,7 @@ Usage (from the project root):
 Options:
   -LrMs / -BertMs   measured milliseconds per transaction (from reports\inference_cost);
                     omit both to skip the latency estimate
-  -Downloads        folder with the Colab zips (default: your Downloads folder)
+  -Downloads        folder with the Colab zips (default: the Downloads folder)
   -RunLrCheck       also run the optional Logistic Regression seed check (slow-ish, CPU)
 #>
 param(
