@@ -1,8 +1,8 @@
-# Classical vs. Transformer NLP for Personal-Finance Transaction Categorization
+# A Study of Classical and Transformer-based NLP Models for Personal Finance Transaction Categorization
 
 **Individual Project — M.Eng. Information Technology**
-Frankfurt University of Applied Sciences (FRA-UAS)
-Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech · Project period: 01.07.2026 – 02.12.2026
+Frankfurt University of Applied Sciences
+Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech 
 
 **Final project report:** [docs/SmartSpend_Project_Report.pdf](docs/SmartSpend_Project_Report.pdf)
 
