@@ -1,14 +1,14 @@
 """
 Informal German/English probe on several models (illustrative, NOT a metric).
 
-The 10 strings are the ones from the original DistilBERT probe (predict_distilbert.py,
-methodology log section 4.1), run here through the same models for a direct comparison:
+The 10 strings are the ones from the original DistilBERT probe (predict_distilbert.py),
+run here through the same models for a direct comparison:
 fine-tuned DistilBERT (English-only pretraining), fine-tuned multilingual MiniLM, frozen
 multilingual MiniLM + LogReg, and Logistic Regression v2 as a classical reference.
 Scoring is the same as in the original probe (label must match the expected category).
 
-A second, tiny control set of meaningless strings checks the working hypothesis in log
-section 4.1 that Transportation acts as a fallback class for unfamiliar input.
+A second, tiny control set of meaningless strings checks the working hypothesis from the
+original probe that Transportation acts as a fallback class for unfamiliar input.
 
 Run from the project root (about a minute on CPU):
     uv run python src/eval/german_probe.py

@@ -14,7 +14,7 @@ Writes to reports/results/:
     results_summary.csv          one row per model x split
     per_category_metrics.csv     long format: model, split, category, precision, recall, f1, support
     per_category_f1_test.csv / per_category_f1_ood.csv     wide: category x model
-    results_tables.md            the same tables as Markdown, ready to paste into the log/report
+    results_tables.md            the same tables as Markdown, ready to paste into the report
 """
 import json
 from pathlib import Path
@@ -38,7 +38,7 @@ MODELS = {
     "random_forest": "Random Forest v2",
     "frozen_embedding_logreg": "Frozen MiniLM + LogReg",
 }
-# OOD macro F1 reported earlier in the methodology log (section 10.5); used as a consistency check.
+# OOD macro F1 reported earlier (as in the project report); used as a consistency check.
 EXPECTED_OOD_MACRO_F1 = {
     "distilbert_finetuned": 0.9329, "logistic_regression": 0.8811, "minilm_finetuned": 0.8767,
     "linear_svm": 0.8543, "multinomial_nb": 0.8365, "gradient_boosting": 0.8191,
@@ -85,13 +85,13 @@ def main():
     s.round(4).to_csv(OUT / "results_summary.csv", index=False)
     pc.round(4).to_csv(OUT / "per_category_metrics.csv", index=False)
 
-    # ---- consistency check against the numbers already in the log ----------------------
-    print("Consistency check: OOD macro F1 against the values in the methodology log")
+    # ---- consistency check against the previously reported numbers ----------------------
+    print("Consistency check: OOD macro F1 against the previously reported values")
     ood = s[s.split == "ood"].set_index("model")
     for key, exp in EXPECTED_OOD_MACRO_F1.items():
         got = ood.at[key, "macro_f1"]
         flag = "ok" if abs(got - exp) < 5e-4 else "MISMATCH"
-        print(f"  {MODELS[key]:24s} {got:.4f} (log {exp:.4f})  {flag}")
+        print(f"  {MODELS[key]:24s} {got:.4f} (reported {exp:.4f})  {flag}")
 
     # ---- wide tables ------------------------------------------------------------------
     order = ood.sort_values("macro_f1", ascending=False).index.tolist()

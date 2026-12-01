@@ -83,7 +83,7 @@ GRIDS = {
     },
 }
 
-# v1 results from the methodology log (sections 5 and 8), for comparison only.
+# v1 results (first, untuned version), for comparison only, for comparison only.
 V1_TEST_OOD = {
     "linear_svm": (0.9936, 0.8364),
     "multinomial_nb": (0.9747, 0.8240),

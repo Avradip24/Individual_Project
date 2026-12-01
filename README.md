@@ -49,12 +49,12 @@ The study compares **eight models** on a **13-category** task, on two test sets:
 | Test set | Size | What it measures |
 |---|---|---|
 | In-distribution test | 11,996 rows | Merchants also seen in training |
-| **Out-of-distribution (OOD)** | 16,031 rows | **1,541 merchant clusters held out entirely** — the realistic "new merchant" case |
+| **Out-of-distribution (OOD)** | 16,031 rows | **1,541 merchant clusters held out entirely** — the realistic "new merchant" case (clustered by merchant key; the audit below shows that some same-brand overlap remains) |
 
 Besides accuracy, it covers repeated training runs, confidence calibration and selective prediction, temperature
 scaling, a Logistic-Regression-first cascade, data efficiency, inference cost, a structured error analysis and a
-small FastAPI demonstrator. The complete record of every decision, number and limitation is
-[`docs/methodology_log.md`](docs/methodology_log.md) (robustness, audit and configuration check: §15–§19); the written report follows the same structure.
+small FastAPI demonstrator. The experimental design, findings, limitations and reproducibility details are documented in the
+[final project report](docs/SmartSpend_Project_Report.pdf) and the accompanying source code.
 
 ---
 
@@ -77,10 +77,11 @@ Entertainment, Transportation, Shopping, Utilities, Housing, Insurance, Healthca
 Other), subsampled to 4,000 rows per source and raw category, and merged to **96,000 rows**.
 An initial set of 11 categories was extended by Housing and Income after inspecting the raw labels.
 
-| Source | Rows used | Licence |
-|---|---|---|
-| [DoDataThings/us-bank-transaction-categories-v2](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2) | 68,000 | MIT (tagged *Synthetic*) |
-| [mitulshah/transaction-categorization](https://huggingface.co/datasets/mitulshah/transaction-categorization) | 28,000 (of ~4.5 M) | MIT — cite Mitul Shah (2025) |
+| Source | Rows used | Nature | Licence |
+|---|---|---|---|
+| [DoDataThings/us-bank-transaction-categories-v2](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2) | 68,000 | Synthetic transaction descriptions | MIT (tagged *Synthetic*) |
+| [mitulshah/transaction-categorization](https://huggingface.co/datasets/mitulshah/transaction-categorization) | 28,000 (of ~4.5 M) | Sampled from a much larger dataset | MIT — cite Mitul Shah (2025) |
+| **Total** | **96,000** | Merged and remapped to 13 categories | |
 
 <p align="center"><img src="docs/figures/fig02_dataset.png" width="560" alt="Dataset composition by category and source"></p>
 
@@ -250,7 +251,7 @@ Full pipeline (featurization / tokenization included), CPU, batch size 1, 300 OO
 
 Only **Logistic Regression and fine-tuned DistilBERT** lie on the cost–quality frontier: +2.6 points of OOD macro F1
 on average (+5.2 in the reported run) costs about 20× the latency. Parameter counts are not comparable across families (weights vs. coefficients vs. tree
-nodes); the full table is in the log (§11). One machine, one run. Latency is the median of 300 single transactions (batch 1); batched throughput (2,048 transactions, batches of 256) is a separate measurement: Logistic Regression reaches about 6,900 transactions per second in batches (0.14 ms each), against about 330 per second one call at a time (3.05 ms).
+nodes); the full table is in `reports/inference_cost/inference_cost.csv`. One machine, one run. Latency is the median of 300 single transactions (batch 1); batched throughput (2,048 transactions, batches of 256) is a separate measurement: Logistic Regression reaches about 6,900 transactions per second in batches (0.14 ms each), against about 330 per second one call at a time (3.05 ms).
 
 ---
 
@@ -414,7 +415,7 @@ DistilBERT's 1,332 OOD errors (60%).
 
 <p align="center"><img src="docs/figures/fig10_wrapper_ablation.png" width="520" alt="Wrapper phrase counterfactual"></p>
 
-Further analyses (details in the log, §10): confusion matrices and per-class recall for all eight models, feature
+Further analyses (details in Section IV-G of the report and in `reports/error_analysis/`, `reports/confusion_matrices/` and `reports/feature_importance/`): confusion matrices and per-class recall for all eight models, feature
 importance for the five classical models, score decomposition (Linear SVM decides by class prior, Logistic
 Regression by words), and occlusion saliency for the transformers (on wrong rows, the wrapper phrase overrides
 the merchant). An informal 10-string German probe (4/10 correct for DistilBERT) is an exploratory observation only; a formal German
@@ -479,7 +480,7 @@ Individual_Project/
 │   │                superseded by the *_all_models.py scripts)
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
-├── docs/            SmartSpend_Project_Report.pdf, methodology_log.md, labeling_guideline.md, figures/
+├── docs/            SmartSpend_Project_Report.pdf, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...);
 │                    robustness/audit/ holds the audit tables and the reviewed labels;
 │                    robustness/maxf1/ holds the cascade with the threshold that maximizes macro F1
@@ -491,8 +492,7 @@ Individual_Project/
 └── data/, models/   NOT in the repository (git-ignored)
 ```
 
-The figures in `docs/figures/` are drawn from the numbers in `docs/methodology_log.md`; the underlying tables are
-regenerated by the scripts above.
+The figures in `docs/figures/` are drawn from the tables in `reports/`, which the scripts above regenerate.
 
 ---
 
@@ -557,7 +557,7 @@ learning-curve script are 0.1, 0.25 and 0.5, so `--fractions` adds the 5% point;
 Then run `uv run python src/eval/learning_curves.py --plot-only` locally. The seed runs and the configuration check use the
 commands of section 4 below.
 
-Each calibration, probe and saliency script in `src/eval/` carries a usage line in its docstring (log §10).
+Each calibration, probe and saliency script in `src/eval/` carries a usage line in its docstring.
 
 **4. Robustness analyses (repeated seeds, selective prediction, temperature scaling, cascade)**
 
@@ -619,14 +619,13 @@ only the data splits and the tracked cached probabilities.
 
 The classical training scripts also write their own tables: `train_classical_v2.py` writes `classical_v2/` (results, tuning
 log, per-category scores), `classical_v2_ablation.py` the feature ablation and `classical_v2_lr_check.py` the Logistic
-Regression tuning-versus-features table. The figures in `docs/figures/` are drawn from the numbers in
-`docs/methodology_log.md`.
+Regression tuning-versus-features table. The figures in `docs/figures/` are drawn from the tables in `reports/`.
 
 **5. Demo, tests, linting**
 
 ```bash
 uv run uvicorn src.demo.api:app --port 8000
-uv run pytest          # 32 passed, 2 skipped without models/
+uv run pytest          # 34 tests: all pass with models/; without models/, 32 pass and 2 are skipped
 uv run ruff check .
 ```
 
@@ -647,8 +646,8 @@ The API tests use a stub predictor; two integration tests run the real models an
 4. **Fine-tuned *and* frozen versions of the same MiniLM**, to separate "fine-tuning" from "architecture".
 5. **Merchant-clustered bootstrap** instead of row-level intervals, because OOD rows come in merchant blocks.
 6. **Platt scaling only for the SVM**, which has no probabilities; flagged as not like-for-like.
-7. **Honest corrections kept in the log**: the "label noise" reading of Income → Other and the claim that Random
-   Forest scatters Zelle rows were both retracted after checking.
+7. **Honest corrections documented in the report**: the "label noise" reading of Income → Other and the claim that Random
+   Forest scatters Zelle rows were both retracted after checking (Section IV-G of the report).
 8. **The demo shows its own limits**: the UI states that confidence is not an error signal.
 
 ---
@@ -693,19 +692,20 @@ and the tests), for writing the audit scripts and checking the audit labels (the
 The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the
 author, who ran every experiment on a personal computer or on Google Colab, checked the results against the data and
 corrected statements of the AI tools that turned out to be wrong (for example the Random Forest / Zelle statement,
-log §10.5). The author is responsible for the content of the repository and of the report.
+Section IV-G of the report). The author is responsible for the content of the repository and of the report.
 
 ---
 
 <a id="references-and-licence"></a>
 ## References and Licence
 
-- Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, `mitulshah/transaction-categorization`.
-- DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT).
+- Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, [`mitulshah/transaction-categorization`](https://huggingface.co/datasets/mitulshah/transaction-categorization).
+- DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT). [Link](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2)
 - Sanh et al. (2019). *DistilBERT, a distilled version of BERT.* [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).
-- Reimers & Gurevych (2019, 2020). *Sentence-BERT* and *Making monolingual sentence embeddings multilingual using knowledge distillation.*
-- Hendrycks et al. (2020). *Pretrained transformers improve out-of-distribution robustness.* ACL 2020.
+- Reimers & Gurevych (2019). *Sentence-BERT.* EMNLP-IJCNLP. [Link](https://aclanthology.org/D19-1410/)
+- Reimers & Gurevych (2020). *Making monolingual sentence embeddings multilingual using knowledge distillation.* EMNLP. [Link](https://aclanthology.org/2020.emnlp-main.365/)
+- Hendrycks et al. (2020). *Pretrained transformers improve out-of-distribution robustness.* ACL 2020. [Link](https://aclanthology.org/2020.acl-main.244/)
 - Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
-- Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI.
+- Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI. [Link](https://ojs.aaai.org/index.php/AAAI/article/view/9602)
 
 The full reference list, with links, is in the [final report](docs/SmartSpend_Project_Report.pdf) (24 references). Licence: see `LICENSE`.
