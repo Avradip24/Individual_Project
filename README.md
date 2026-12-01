@@ -4,7 +4,7 @@
 Frankfurt University of Applied Sciences
 Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech 
 
-**Final project report:** [docs/SmartSpend_Project_Report.pdf](docs/SmartSpend_Project_Report.pdf)
+**Final project report:** [docs/Project_Report.pdf](docs/Project_Report.pdf)
 
 ---
 
@@ -39,7 +39,7 @@ Student: Avradip Mazumdar · Supervisor: Prof. Dr. Andreas Pech
 <a id="project-context"></a>
 ## Project Context
 
-SmartSpend asks a practical question from personal-finance apps: **can a model read a noisy bank-transaction
+The Project asks a practical question from personal-finance apps: **can a model read a noisy bank-transaction
 description such as `[debit] STARBUCKS #1234` or `PYPL*BRILLIANT.ORG` and put it into the right spending
 category** — and does a transformer do this better than classical machine learning, especially for merchants it
 has never seen?
@@ -54,7 +54,7 @@ The study compares **eight models** on a **13-category** task, on two test sets:
 Besides accuracy, it covers repeated training runs, confidence calibration and selective prediction, temperature
 scaling, a Logistic-Regression-first cascade, data efficiency, inference cost, a structured error analysis and a
 small FastAPI demonstrator. The experimental design, findings, limitations and reproducibility details are documented in the
-[final project report](docs/SmartSpend_Project_Report.pdf) and the accompanying source code.
+[final project report](docs/Project_Report.pdf) and the accompanying source code.
 
 ---
 
@@ -480,7 +480,7 @@ Individual_Project/
 │   │                superseded by the *_all_models.py scripts)
 │   └── demo/        api.py, static/index.html
 ├── tests/           pytest suite (features, API)
-├── docs/            SmartSpend_Project_Report.pdf, labeling_guideline.md, figures/
+├── docs/            Project_Report.pdf, labeling_guideline.md, figures/
 ├── reports/         generated tables and figures (results, calibration, error analysis, ...);
 │                    robustness/audit/ holds the audit tables and the reviewed labels;
 │                    robustness/maxf1/ holds the cascade with the threshold that maximizes macro F1
@@ -708,4 +708,4 @@ Section IV-G of the report). The author is responsible for the content of the re
 - Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
 - Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI. [Link](https://ojs.aaai.org/index.php/AAAI/article/view/9602)
 
-The full reference list, with links, is in the [final report](docs/SmartSpend_Project_Report.pdf) (24 references). Licence: see `LICENSE`.
+The full reference list, with links, is in the [final report](docs/Project_Report.pdf) (24 references). Licence: see `LICENSE`.
