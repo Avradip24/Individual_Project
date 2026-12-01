@@ -1,6 +1,7 @@
 # Category Labeling Guideline (v0.2)
 
 **Purpose:** This document operationalizes the 13-category taxonomy (11 spending categories plus Income and Other) so that labeling stays consistent across data sources, across time, and across whoever does the annotation, including the OOD/multilingual slice. Every ambiguous transaction should be resolvable by checking this document. The version number changes whenever a rule changes, and each change is noted in the changelog at the bottom; this is part of the dataset documentation.
+
 ---
 
 ## 1. Category Definitions
