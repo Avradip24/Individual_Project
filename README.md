@@ -686,13 +686,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="ai-use-disclosure"></a>
 ## AI-Use Disclosure
 
-AI tools were used as support tools: for discussing how to structure the work,
-for help with writing and debugging parts of the code (the evaluation and error-analysis scripts, the demonstrator
-and the tests), for writing the audit scripts and checking the audit labels (the author labelled the 200 largest flagged clusters by hand; the AI check proposed changes to 32 of them, which the author reviewed and accepted), for suggestions of possible analyses, and for help with wording the documentation and the report.
-The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the
-author, who ran every experiment on a personal computer or on Google Colab, checked the results against the data and
-corrected statements of the AI tools that turned out to be wrong (for example the Random Forest / Zelle statement,
-Section IV-G of the report). The author is responsible for the content of the repository and of the report.
+AI tools were used as support tools in this project: for discussing how to structure the work, for help with writing and debugging parts of the code, for suggestions of possible analyses, and for help with wording the documentation and this report. The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the author, who also ran every experiment on a personal computer or on Google Colab, checked the results against the data, and corrected statements of the AI tools that turned out to be wrong. The audit procedure and the final labels and results are the author’s own responsibility. The author is responsible for all content of this report
 
 ---
 
