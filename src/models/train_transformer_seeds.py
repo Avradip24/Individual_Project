@@ -22,7 +22,7 @@ Run on a Colab GPU (same setup as the original training):
     !pip install transformers accelerate -q
     # data/processed/{train,val,test_in_distribution,test_ood}.csv must exist
     !python src/models/train_transformer_seeds.py --model distilbert --seeds 1 2 3 4 \
-        --out-dir /content/drive/MyDrive/smartspend_seeds
+        --out-dir /content/drive/MyDrive/transaction_categoriser_seeds
 
 Output (in --out-dir):
     <model>_seed<k>_ood.npy        softmax probabilities, float32, (N_ood, 13)

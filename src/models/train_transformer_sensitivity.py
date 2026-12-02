@@ -12,7 +12,7 @@ Run on a Colab GPU:
     !pip install transformers accelerate -q
     %run src/models/train_transformer_sensitivity.py --model distilbert \
         --configs lr2e5_wu_wd lr3e5_wu_wd lr5e5_wu_wd lr1e4_wu_wd --seeds 1 2 \
-        --out-dir /content/drive/MyDrive/smartspend_sens
+        --out-dir /content/drive/MyDrive/transaction_categoriser_sens
 
 Output (in --out-dir): <model>_<config>_seed<k>_{test,ood}[_logits].npy and
 sensitivity_results_<model>.csv (config, seed, lr, warmup, weight decay, best epoch,
