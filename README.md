@@ -663,8 +663,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 - **Seed variance was measured only for the two fine-tuned transformers** (five and four runs; other models and the 5–50% learning-curve points are single runs). The reported DistilBERT run was the best of its five, the number of repeats is small, GPU runs are not bit-deterministic and the original run cannot be reproduced by its seed.
 - **Temperature and cascade threshold are fitted on part of the OOD data** (20 random cluster splits of one OOD set; the repeats are not independent); a deployment would need a held-out-merchant validation set, and half-set values are not comparable with full-set values.
 - **Classical models were tuned, transformers only checked**: four other learning-rate settings of DistilBERT (two seeds each) gave no gain (see the configuration check above), but batch size, epochs and scheduler were not varied; the validation set is in-distribution and saturated, so
-  tuning cannot select for unseen-merchant generalization (an XGBoost run with default settings scored about
-  2 points higher OOD than the tuned one).
+  tuning cannot select for unseen-merchant generalization.
 - **No transaction amount**: neither source dataset has one (the US bank file has description and category only; the Mitul Shah file adds country and currency, which were not used). The models categorize from the text and the debit/credit tag alone; an amount could separate cases that look identical in text, such as a large recurring payment and a small one to the same merchant. The effect was not tested.
 - **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
   sizes are unequal and artificial (see [Dataset](#dataset)). A formal German evaluation was not carried out; the
