@@ -131,7 +131,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="SmartSpend transaction categoriser",
+app = FastAPI(title="Transaction Categoriser",
               version="1.0", lifespan=lifespan)
 
 

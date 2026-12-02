@@ -51,7 +51,7 @@ def test_models_lists_both(client):
 def test_index_served(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert "SmartSpend" in r.text
+    assert "Transaction Categoriser" in r.text
 
 
 def test_predict_returns_sorted_top_k(client):

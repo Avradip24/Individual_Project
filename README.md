@@ -1,8 +1,8 @@
 # A Study of Classical and Transformer-based NLP Models for Personal Finance Transaction Categorization
 
 **Individual Project — M.Eng. Information Technology**
-Frankfurt University of Applied Sciences |  
- 
+Frankfurt University of Applied Sciences 
+
 Student: Avradip Mazumdar | Supervisor: Prof. Dr. Andreas Pech 
 
 **Final project report:** [docs/Project_Report.pdf](docs/Project_Report.pdf)
@@ -687,7 +687,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="ai-use-disclosure"></a>
 ## AI-Use Disclosure
 
-AI tools were used as support tools in this project: for discussing how to structure the work, for help with writing and debugging parts of the code, for suggestions of possible analyses, and for help with wording the documentation. The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the author, who also ran every experiment on a personal computer or on Google Colab, checked the results against the data, and corrected statements of the AI tools that turned out to be wrong. The audit procedure and the final labels and results are the author’s own responsibility. The author is responsible for all content of this report
+AI tools were used as support tools in this project: for discussing how to structure the work, for help with writing and debugging parts of the code, for suggestions of possible analyses, and for help with wording the documentation. The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the author, who also ran every experiment on a personal computer or on Google Colab, checked the results against the data, and corrected statements of the AI tools that turned out to be wrong. The audit procedure and the final labels and results are the author’s own responsibility. The author is responsible for all content of this report.
 
 ---
 
