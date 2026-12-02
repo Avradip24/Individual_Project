@@ -177,7 +177,7 @@ models not retrained) leaves DistilBERT (reported run) ahead of the best classic
 the order among the classical models changes (the 951-row `PREAUTHORIZED WITHDRAWAL` cluster alone moves the Linear SVM
 and XGBoost up by about 3 points).
 
-<p align="center"><img src="docs/figures/fig12_cluster_removal.png" width="520" alt="OOD macro F1 after removing the largest clusters"></p>
+<p align="center"><img src="docs/figures/fig14_cluster_removal.png" width="520" alt="OOD macro F1 after removing the largest clusters"></p>
 
 **Per-category OOD F1** — DistilBERT is best or tied in 9 of 13 categories; its weak spots are Income, Other,
 Transportation and Shopping.
@@ -189,7 +189,7 @@ The two largest off-diagonal cells for DistilBERT are Income → Other (491) and
 together about 60% of its errors. The matrices of all eight models are produced by
 `src/eval/confusion_matrices_all_models.py`.
 
-<p align="center"><img src="docs/figures/fig13_confusion_ood.png" width="700" alt="Confusion matrices for DistilBERT and Logistic Regression on unseen merchants"></p>
+<p align="center"><img src="docs/figures/fig20_confusion_ood.png" width="700" alt="Confusion matrices for DistilBERT and Logistic Regression on unseen merchants"></p>
 
 ---
 
@@ -199,7 +199,7 @@ together about 60% of its errors. The matrices of all eight models are produced 
 Expected Calibration Error (ECE, 10 bins) on unseen merchants, and how often a *wrong* prediction is made with more
 than 90% confidence.
 
-<p align="center"><img src="docs/figures/fig06_calibration.png" width="560" alt="ECE and overconfident errors"></p>
+<p align="center"><img src="docs/figures/fig08_calibration.png" width="560" alt="ECE and overconfident errors"></p>
 
 The transformers win on accuracy but **not on calibration**. In the reported run, 98% of DistilBERT's OOD predictions
 fall in the 0.9–1.0 confidence bin, and **91% of its wrong predictions are made at over 90% confidence** (MiniLM 89%,
@@ -213,7 +213,7 @@ whereas DistilBERT and MiniLM put almost all predictions into the last bin, wher
 delivers 0.923 (MiniLM: 0.998 stated, 0.866 delivered). In-distribution both are almost perfectly calibrated, so the
 overconfidence appears only under the merchant shift.
 
-<p align="center"><img src="docs/figures/fig14_reliability_ood.png" width="460" alt="Reliability diagram on unseen merchants"></p>
+<p align="center"><img src="docs/figures/fig09_reliability_ood.png" width="460" alt="Reliability diagram on unseen merchants"></p>
 
 ---
 
@@ -222,7 +222,7 @@ overconfidence appears only under the merchant shift.
 
 Every model was retrained on 5, 10, 25, 50 and 100% of the training set.
 
-<p align="center"><img src="docs/figures/fig07_learning_curves.png" width="560" alt="Learning curves"></p>
+<p align="center"><img src="docs/figures/fig10_learning_curves.png" width="560" alt="Learning curves"></p>
 
 - DistilBERT with **5% of the data (2,798 rows)** scores 0.848 — Logistic Regression needs about five times as
   much data to match it.
@@ -241,7 +241,7 @@ Every model was retrained on 5, 10, 25, 50 and 100% of the training set.
 
 Full pipeline (featurization / tokenization included), CPU, batch size 1, 300 OOD transactions.
 
-<p align="center"><img src="docs/figures/fig08_cost_quality.png" width="520" alt="Cost versus quality"></p>
+<p align="center"><img src="docs/figures/fig11_cost_quality.png" width="520" alt="Cost versus quality"></p>
 
 | Model | Median latency | Size on disk | Peak RAM | OOD macro F1 |
 |---|---|---|---|---|
@@ -356,7 +356,7 @@ and scoring at once. Values on half-sets are **not comparable** with the full-se
 
 **Selective prediction** (answer only the most confident share, error rate among the answered):
 
-<p align="center"><img src="docs/figures/fig17_selective_seeds.png" width="520" alt="Risk-coverage curves for every run"></p>
+<p align="center"><img src="docs/figures/fig16_selective_seeds.png" width="520" alt="Risk-coverage curves for every run"></p>
 
 DistilBERT's confidence is **not a dependable rejection signal and depends on the run**: in seeds 1–3 the AURC
 (0.027–0.035) beats Logistic Regression's (0.037) and 71–83% of the predictions can be answered at 5% error; in the
@@ -365,7 +365,7 @@ reported run and seed 4 the AURC is worse (0.062, 0.068) and only 18% and 25% ca
 
 **Temperature scaling** (one scalar T on the logits, fitted by minimizing NLL; it never changes a prediction):
 
-<p align="center"><img src="docs/figures/fig18_temperature_seeds.png" width="440" alt="ECE and NLL before and after temperature scaling"></p>
+<p align="center"><img src="docs/figures/fig17_temperature_seeds.png" width="440" alt="ECE and NLL before and after temperature scaling"></p>
 
 Fitted on held-out OOD merchants, T is about 3 for every DistilBERT run (2.6–3.2): the logits are about three times
 too sharp. ECE falls in all five runs (0.080–0.112 to 0.056–0.081) and NLL falls by 48–60%, to below the unscaled
@@ -391,7 +391,7 @@ Logistic Regression confidence does point to where DistilBERT helps. **Limits:**
 are confident enough to bypass DistilBERT and cannot be corrected, and the share of the gap recovered varies between
 36% and 94% across runs.
 
-<p align="center"><img src="docs/figures/fig16_hybrid_frontier.png" width="460" alt="Cascade frontier for every run"></p>
+<p align="center"><img src="docs/figures/fig18_hybrid_frontier.png" width="460" alt="Cascade frontier for every run"></p>
 
 *The frontier on all OOD rows is descriptive only (its best point is read from the same data it is measured on).*
 
@@ -403,7 +403,7 @@ are confident enough to bypass DistilBERT and cannot be corrected, and the share
 **Errors arrive in whole-merchant blocks, not as scattered noise.** Five templates or merchants account for 803 of
 DistilBERT's 1,332 OOD errors (60%).
 
-<p align="center"><img src="docs/figures/fig09_error_concentration.png" width="520" alt="Error concentration"></p>
+<p align="center"><img src="docs/figures/fig12_error_concentration.png" width="520" alt="Error concentration"></p>
 
 | Finding | Evidence |
 |---|---|
@@ -413,7 +413,7 @@ DistilBERT's 1,332 OOD errors (60%).
 | **A wrapper phrase breaks classical models** | 951 rows of `PREAUTHORIZED WITHDRAWAL TO <merchant>`; deleting the phrase restores 0.94–0.98 accuracy (figure below) |
 | **Guideline gap** | The labelling guideline has no rule for person-to-person payments (Zelle) |
 
-<p align="center"><img src="docs/figures/fig10_wrapper_ablation.png" width="520" alt="Wrapper phrase counterfactual"></p>
+<p align="center"><img src="docs/figures/fig13_wrapper_ablation.png" width="520" alt="Wrapper phrase counterfactual"></p>
 
 Further analyses (details in Section IV-G of the report and in `reports/error_analysis/`, `reports/confusion_matrices/` and `reports/feature_importance/`): confusion matrices and per-class recall for all eight models, feature
 importance for the five classical models, score decomposition (Linear SVM decides by class prior, Logistic
@@ -443,7 +443,7 @@ Logistic Regression, shows the top-3 probabilities and a fixed note that confide
 The example buttons are chosen to show the findings above. The screenshot shows a correct case (both models label
 a pre-authorized withdrawal to Airbnb as Travel); the Zelle and Family Dollar buttons show the failure cases.
 
-<p align="center"><img src="docs/figures/fig11_demo.png" width="460" alt="Demo screenshots"></p>
+<p align="center"><img src="docs/figures/fig19_demo.png" width="460" alt="Demo screenshots"></p>
 
 ```bash
 uv run uvicorn src.demo.api:app --port 8000      # needs models/ in place (see "Trained model weights" under How to Run)
