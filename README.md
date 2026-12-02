@@ -5,7 +5,7 @@ Frankfurt University of Applied Sciences
 
 Student: Avradip Mazumdar | Supervisor: Prof. Dr. Andreas Pech 
 
-**Final project report:** [docs/Project_Report.pdf](docs/Project_Report.pdf)
+**Project Report:** [docs/Project_Report.pdf](docs/Project_Report.pdf)
 
 ---
 
@@ -55,7 +55,7 @@ The study compares **eight models** on a **13-category** task, on two test sets:
 Besides accuracy, it covers repeated training runs, confidence calibration and selective prediction, temperature
 scaling, a Logistic-Regression-first cascade, data efficiency, inference cost, a structured error analysis and a
 small FastAPI demonstrator. The experimental design, findings, limitations and reproducibility details are documented in the
-[final project report](docs/Project_Report.pdf) and the accompanying source code.
+[project report](docs/Project_Report.pdf) and the accompanying source code.
 
 ---
 
@@ -701,4 +701,4 @@ AI tools were used as support tools in this project: for discussing how to struc
 - Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, [Link](https://huggingface.co/datasets/mitulshah/transaction-categorization).
 - DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT). [Link](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2)
 
-The scientific references are listed in the [final report](docs/Project_Report.pdf). License: see `LICENSE`.
+The scientific references are listed in the [project report](docs/Project_Report.pdf). License: see `LICENSE`.
