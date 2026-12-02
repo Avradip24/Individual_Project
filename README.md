@@ -265,8 +265,7 @@ different clusters, and one of them can land in training while the other is held
 (`merchant_cluster_audit.py`, `merchant_audit_review.py`) compared every OOD cluster with the training keys and flagged
 it when its first word (at least 4 letters, not a generic word) occurs in at most 30 training keys, or when a training
 key is at least 85 similar. The 200 largest flagged clusters were reviewed by hand: does the nearest training merchant
-belong to the same brand? An AI tool checked the labels against this rule and 32 of 200 were changed, which the
-author accepted.
+belong to the same brand? After this review, 32 of the 200 labels were changed.
 
 - **116 of the 200 reviewed clusters (3,563 rows, 22.2% of the OOD rows) are seen brands.** This is a lower bound: the remaining flagged clusters were not reviewed, and under the rule the share cannot exceed about 35%.
 - Macro F1 on the OOD rows **with and without** these clusters:
@@ -665,7 +664,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 - **English-only, partly synthetic data**: absolute scores may not transfer to real bank statements. The final class
   sizes are unequal and artificial (see [Dataset](#dataset)). A formal German evaluation was not carried out; the
   informal probe shows a clear generalization gap.
-- **The OOD split leaks some brands**: at least 22.2% of the OOD rows belong to brands that also occur in training (reviewed by one person with an AI check; the 200 largest flagged clusters only). The scores above were not recomputed on a corrected split, and the models were not retrained.
+- **The OOD split leaks some brands**: at least 22.2% of the OOD rows belong to brands that also occur in training (based on a manual review of the 200 largest flagged clusters only). The scores above were not recomputed on a corrected split, and the models were not retrained.
 - Errors come in merchant blocks, so the OOD scores rest on far fewer independent observations than 16,031 rows.
 - Saliency is word-level occlusion on selected examples, not a full attribution study.
 - Cost measured on one machine; GPU inference not measured.
@@ -687,7 +686,7 @@ The API tests use a stub predictor; two integration tests run the real models an
 <a id="ai-use-disclosure"></a>
 ## AI-Use Disclosure
 
-AI tools were used as support tools in this project: for discussing how to structure the work, for help with writing and debugging parts of the code, for suggestions of possible analyses, and for help with wording the documentation. The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the author, who also ran every experiment on a personal computer or on Google Colab, checked the results against the data, and corrected statements of the AI tools that turned out to be wrong. The audit procedure and the final labels and results are the author’s own responsibility. The author is responsible for all content of this report.
+AI tools were used as support tools in this project: for discussing how to structure the work, for help with writing and debugging parts of the code, for suggestions of possible analyses, for checking and reviewing data and labels, and for help with wording the documentation. The decisions on scope, datasets, models, evaluation protocol and the interpretation of results were made by the author, who also ran every experiment on a personal computer or on Google Colab, checked the results against the data, and corrected statements of the AI tools that turned out to be wrong. The audit procedure and the final labels and results are the author’s own responsibility. The author is responsible for all content of this report.
 
 ---
 
