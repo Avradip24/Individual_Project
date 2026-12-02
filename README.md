@@ -496,6 +496,8 @@ The figures in `docs/figures/` are drawn from the tables in `reports/`, which th
 
 ---
 
+[//]: # (How to Run)
+
 <a id="how-to-run"></a>
 ## How to Run
 
@@ -507,21 +509,41 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/). Run from the repository root.
 uv sync
 ```
 
-**2. Data** — raw data is not redistributed; both sources are public (MIT) and are downloaded from the Hugging Face pages
-linked under [Dataset](#dataset). Create `data/raw/` and save the two files there:
-- US bank data: on the dataset page open *Files and versions* and download `transactions-synthetic.csv` (3.46 MB; the
-  other two files are `README.md` and `.gitattributes`). Save it as
-  `data/raw/us_bank_transactions.csv` (two columns: description with a `[debit]`/`[credit]` tag, and category).
-- Mitul Shah data: the whole dataset is one file, `default/train/0000.parquet` (about 71 MB, 4.5 million rows, columns
-  `transaction_description`, `category`, `country`, `currency`). Download it and save it as
-  `data/raw/mitulshah_transaction_categorization.parquet`. No concatenation is needed.
+This installs the project dependencies using `pyproject.toml` and the pinned versions in `uv.lock`.
 
-**Trained model weights.** The trained model weights are not included in this repository due to their size (DistilBERT
-268 MB, fine-tuned MiniLM 471 MB, Random Forest 515 MB). To reproduce the experiments, follow the training instructions
-in steps 3–6. The trained model files required to run the demonstrator are not publicly hosted.
+**2. Data and Complete Project Archive**
 
-The ZIP archive of the complete project folder additionally contains the `data/` and `models/` folders, so every script can be run
-directly from it. The GitHub repository does not include them.
+**For the GitHub repository:** Raw data is not redistributed; both sources are public (MIT) and are downloaded from the Hugging Face pages linked under [Dataset](#dataset). Create `data/raw/` and save the two files there:
+
+- US bank data: on the dataset page open *Files and versions* and download `transactions-synthetic.csv` (3.46 MB; the other two files are `README.md` and `.gitattributes`). Save it as `data/raw/us_bank_transactions.csv` (two columns: description with a `[debit]`/`[credit]` tag, and category).
+- Mitul Shah data: the whole dataset is one file, `default/train/0000.parquet` (about 71 MB, 4.5 million rows, columns `transaction_description`, `category`, `country`, `currency`). Download it and save it as `data/raw/mitulshah_transaction_categorization.parquet`. No concatenation is needed.
+
+**For the complete university submission archive:** The complete project folder, including the `data/` and `models/` directories, is provided separately as a split ZIP archive because the submission platform has a maximum file-size limit of 1 GB per file.
+
+The archive consists of three volumes:
+
+- `Project_Submission.zip.001`
+- `Project_Submission.zip.002`
+- `Project_Submission.zip.003`
+
+All three volumes together form one complete ZIP archive. They must be downloaded and kept in the same directory before extraction.
+
+**Extraction instructions (Windows):**
+
+1. Download all three archive volumes and place them in the same directory.
+2. Install [7-Zip](https://www.7-zip.org/) if it is not already installed.
+3. Open `Project_Submission.zip.001` using 7-Zip.
+4. Select **Extract** and choose a destination folder. Alternatively, open Windows Command Prompt in the directory containing the three archive volumes and run:
+
+```cmd
+"C:\Program Files\7-Zip\7z.exe" x Project_Submission.zip.001 -oProject_Extracted
+```
+
+5. Wait until extraction finishes. Do not extract the `.002` and `.003` files separately.
+
+After extraction, navigate to the project root directory. Run the setup command from Step 1 (`uv sync`) before executing the scripts.
+
+**Trained model weights.** The trained model weights are not included in the GitHub repository due to their size (DistilBERT 268 MB, fine-tuned MiniLM 471 MB, Random Forest 515 MB). They are included in the complete university submission archive described above. To reproduce the experiments from scratch, follow the training instructions in steps 3–6. The trained model files required to run the demonstrator are available in the university submission archive but are not publicly hosted.
 
 **3. Reproduce the results**
 
@@ -535,14 +557,9 @@ directly from it. The GitHub repository does not include them.
 | 6. Fine-tuned MiniLM | `src/models/train_minilm_finetuned.py` | **Colab T4** (~28 min) |
 | 7. Results table | `uv run python src/eval/results_table.py` | local |
 
-Seeds: the split and the reported training runs use seed 42 (the reported transformer runs did not seed the classification head, so seed 42 of the repeat script does not reproduce them). Package versions are pinned in `uv.lock`; the base models are
-`distilbert-base-uncased` and `paraphrase-multilingual-MiniLM-L12-v2` from Hugging Face. Step 7 regenerates the
-results table shown above in `reports/results/`, so you can compare your numbers with it.
+Seeds: the split and the reported training runs use seed 42 (the reported transformer runs did not seed the classification head, so seed 42 of the repeat script does not reproduce them). Package versions are pinned in `uv.lock`; the base models are `distilbert-base-uncased` and `paraphrase-multilingual-MiniLM-L12-v2` from Hugging Face. Step 7 regenerates the results table shown above in `reports/results/`, so you can compare your numbers with it.
 
-**Colab runs (GPU runtime).** In a Colab notebook, upload the four files
-`data/processed/{train,val,test_in_distribution,test_ood}.csv` into a folder `data/processed/`, upload the script you want
-to run next to it (for XGBoost, upload the whole `src/` folder), run `!pip install -q transformers accelerate`
-(plus `xgboost rapidfuzz` if missing), then:
+**Colab runs (GPU runtime).** In a Colab notebook, upload the four files `data/processed/{train,val,test_in_distribution,test_ood}.csv` into a folder `data/processed/`, upload the script you want to run next to it (for XGBoost, upload the whole `src/` folder), run `!pip install -q transformers accelerate` (plus `xgboost rapidfuzz` if missing), then:
 
 | Run | Cell command | Download, then place in |
 |---|---|---|
@@ -552,10 +569,7 @@ to run next to it (for XGBoost, upload the whole `src/` folder), run `!pip insta
 | Learning curve, DistilBERT | `!python learning_curve_transformer.py --data-dir data/processed --out-dir results --fractions 0.05,0.1,0.25,0.5` | `results/learning_curves_distilbert_finetuned.csv` and `results/per_category_distilbert_finetuned.csv` → `reports/learning_curves/` |
 | Learning curve, MiniLM | `!python learning_curve_transformer.py --model-name sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 --tag minilm_finetuned --fractions 0.05,0.1,0.25,0.5 --data-dir data/processed --out-dir results` | the two `*_minilm_finetuned.csv` files → `reports/learning_curves/` |
 
-The two fine-tuning scripts take no arguments (recipe and seed 42 are constants at the top). The default fractions of the
-learning-curve script are 0.1, 0.25 and 0.5, so `--fractions` adds the 5% point; the 100% points come from the original runs.
-Then run `uv run python src/eval/learning_curves.py --plot-only` locally. The seed runs and the configuration check use the
-commands of section 4 below.
+The two fine-tuning scripts take no arguments (recipe and seed 42 are constants at the top). The default fractions of the learning-curve script are 0.1, 0.25 and 0.5, so `--fractions` adds the 5% point; the 100% points come from the original runs. Then run `uv run python src/eval/learning_curves.py --plot-only` locally. The seed runs and the configuration check use the commands of section 4 below.
 
 Each calibration, probe and saliency script in `src/eval/` carries a usage line in its docstring.
 
@@ -570,10 +584,7 @@ Each calibration, probe and saliency script in `src/eval/` carries a usage line 
 | 5. Same analyses for every extra seed + summary | `.\run_seed_sweep.ps1` | local CPU |
 | 6. Multi-run figures for the report | `uv run python src/eval/make_report_figures.py` | local |
 
-Use `%run` (not `!python`) in Colab so that the final zip download works. On Windows run
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` first. The analyses read the cached class
-probabilities of `calibration_all_models.py` (included in `reports/calibration/probs/`, so no models are needed); outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the
-Logistic Regression result (seed 42 must reproduce 0.8811; it does).
+Use `%run` (not `!python`) in Colab so that the final zip download works. On Windows run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` first. The analyses read the cached class probabilities of `calibration_all_models.py` (included in `reports/calibration/probs/`, so no models are needed); outputs go to `reports/robustness/`. `uv run python src/eval/lr_seed_check.py --seeds 42 1 2 3 4` tests whether the seed of the 40% tuning subset changes the Logistic Regression result (seed 42 must reproduce 0.8811; it does).
 
 **Merchant-cluster audit (optional, uses the cached probabilities)**
 
@@ -583,21 +594,17 @@ uv run python src/eval/merchant_audit_review.py --export 200        # writes aud
 uv run python src/eval/merchant_audit_review.py --labels reports/robustness/audit/audit_review_checked.csv
 ```
 
-Outputs are in `reports/robustness/audit/` (`audit_clusters.csv`, `audit_f1.csv`, `audit_summary.txt`,
-`audit_reviewed_f1.csv`, `audit_reviewed_summary.txt`). The final run reports 116 same-brand (y) and 84 other (n) clusters.
+Outputs are in `reports/robustness/audit/` (`audit_clusters.csv`, `audit_f1.csv`, `audit_summary.txt`, `audit_reviewed_f1.csv`, `audit_reviewed_summary.txt`). The final run reports 116 same-brand (y) and 84 other (n) clusters.
 
 **Training-configuration check (optional, Colab GPU, about 3 hours for 8 runs)**
 
-```
+```python
 %run src/models/train_transformer_sensitivity.py --model distilbert --configs lr2e5_wu_wd lr3e5_wu_wd lr5e5_wu_wd lr1e4_wu_wd --seeds 1 2 --out-dir /content/sens
 ```
 
-Needs `data/processed/{train,val,test_in_distribution,test_ood}.csv`. Unzip the downloaded results into
-`reports/robustness/sensitivity/`.
+Needs `data/processed/{train,val,test_in_distribution,test_ood}.csv`. Unzip the downloaded results into `reports/robustness/sensitivity/`.
 
-**Evaluation scripts and their outputs.** All are run from the repository root with `uv run python src/eval/<script>.py`
-(each docstring has the exact usage line). Rows marked *needs `models/`* load trained models (not in the repository, see "Trained model weights"); the others read
-only the data splits and the tracked cached probabilities.
+**Evaluation scripts and their outputs.** All are run from the repository root with `uv run python src/eval/<script>.py` (each docstring has the exact usage line). Rows marked *needs `models/`* load trained models (not in the GitHub repository, see "Trained model weights"); the others read only the data splits and the tracked cached probabilities.
 
 | Script | Output (folder under `reports/` unless noted) |
 |---|---|
@@ -617,9 +624,7 @@ only the data splits and the tracked cached probabilities.
 | `merchant_cluster_audit.py`, `merchant_audit_review.py` | `robustness/audit/`: audit tables, reviewed labels, scores with and without same-brand clusters |
 | `lr_seed_check.py` | `robustness/`: Logistic Regression tuning-subset seed check |
 
-The classical training scripts also write their own tables: `train_classical_v2.py` writes `classical_v2/` (results, tuning
-log, per-category scores), `classical_v2_ablation.py` the feature ablation and `classical_v2_lr_check.py` the Logistic
-Regression tuning-versus-features table. The figures in `docs/figures/` are drawn from the tables in `reports/`.
+The classical training scripts also write their own tables: `train_classical_v2.py` writes `classical_v2/` (results, tuning log, per-category scores), `classical_v2_ablation.py` the feature ablation and `classical_v2_lr_check.py` the Logistic Regression tuning-versus-features table. The figures in `docs/figures/` are drawn from the tables in `reports/`.
 
 **5. Demo, tests, linting**
 
@@ -693,13 +698,8 @@ AI tools were used as support tools in this project: for discussing how to struc
 <a id="references-and-license"></a>
 ## References and License
 
-- Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, [`mitulshah/transaction-categorization`](https://huggingface.co/datasets/mitulshah/transaction-categorization).
+**Data sources**
+- Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, [Link](https://huggingface.co/datasets/mitulshah/transaction-categorization).
 - DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT). [Link](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2)
-- Sanh et al. (2019). *DistilBERT, a distilled version of BERT.* [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).
-- Reimers & Gurevych (2019). *Sentence-BERT.* EMNLP-IJCNLP. [Link](https://aclanthology.org/D19-1410/)
-- Reimers & Gurevych (2020). *Making monolingual sentence embeddings multilingual using knowledge distillation.* EMNLP. [Link](https://aclanthology.org/2020.emnlp-main.365/)
-- Hendrycks et al. (2020). *Pretrained transformers improve out-of-distribution robustness.* ACL 2020. [Link](https://aclanthology.org/2020.acl-main.244/)
-- Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
-- Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI. [Link](https://ojs.aaai.org/index.php/AAAI/article/view/9602)
 
-The full reference list, with links, is in the [final report](docs/Project_Report.pdf) (24 references). License: see `LICENSE`.
+The scientific references are listed in the [final report](docs/Project_Report.pdf). License: see `LICENSE`.
