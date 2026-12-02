@@ -33,7 +33,7 @@ Student: Avradip Mazumdar | Supervisor: Prof. Dr. Andreas Pech
 - [Limitations](#limitations)
 - [Future Work](#future-work)
 - [AI-Use Disclosure](#ai-use-disclosure)
-- [References and Licence](#references-and-licence)
+- [References and License](#references-and-license)
 
 ---
 
@@ -78,7 +78,7 @@ Entertainment, Transportation, Shopping, Utilities, Housing, Insurance, Healthca
 Other), subsampled to 4,000 rows per source and raw category, and merged to **96,000 rows**.
 An initial set of 11 categories was extended by Housing and Income after inspecting the raw labels.
 
-| Source | Rows used | Nature | Licence |
+| Source | Rows used | Nature | License |
 |---|---|---|---|
 | [DoDataThings/us-bank-transaction-categories-v2](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2) | 68,000 | Synthetic transaction descriptions | MIT (tagged *Synthetic*) |
 | [mitulshah/transaction-categorization](https://huggingface.co/datasets/mitulshah/transaction-categorization) | 28,000 (of ~4.5 M) | Sampled from a much larger dataset | MIT — cite Mitul Shah (2025) |
@@ -691,8 +691,8 @@ AI tools were used as support tools in this project: for discussing how to struc
 
 ---
 
-<a id="references-and-licence"></a>
-## References and Licence
+<a id="references-and-license"></a>
+## References and License
 
 - Mitul Shah (2025). *Financial Transaction Categorization Dataset.* Hugging Face, [`mitulshah/transaction-categorization`](https://huggingface.co/datasets/mitulshah/transaction-categorization).
 - DoDataThings. *us-bank-transaction-categories-v2.* Hugging Face (synthetic, MIT). [Link](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2)
@@ -703,4 +703,4 @@ AI tools were used as support tools in this project: for discussing how to struc
 - Guo et al. (2017). *On calibration of modern neural networks.* ICML. [Link](https://proceedings.mlr.press/v70/guo17a.html)
 - Naeini et al. (2015). *Obtaining well calibrated probabilities using Bayesian binning.* AAAI. [Link](https://ojs.aaai.org/index.php/AAAI/article/view/9602)
 
-The full reference list, with links, is in the [final report](docs/Project_Report.pdf) (24 references). Licence: see `LICENSE`.
+The full reference list, with links, is in the [final report](docs/Project_Report.pdf) (24 references). License: see `LICENSE`.
